@@ -2,7 +2,7 @@
 (
     defaultPrim = "mine_robot"
     subLayers = [
-        @/home/aaa/studyRL/src/CLT-RL/wheel_legged_isaaclab/assets/robots/mine/export_20261003_181515/mine_closed_chain_training_measured_volume_mass_20261014.usda@
+        @mine_closed_chain_training_measured_volume_mass_20261014.usda@
     ]
 )
 

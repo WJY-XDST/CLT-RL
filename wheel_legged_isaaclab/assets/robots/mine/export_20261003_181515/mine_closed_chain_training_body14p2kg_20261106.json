@@ -1,0 +1,635 @@
+{
+  "wheel_masses_kg": {
+    "LW_link": 0.665,
+    "RW_link": 0.665
+  },
+  "assembly_mass_measurements": {
+    "vehicle_kg": 12.34,
+    "left_leg_with_wheel_kg": 1.935,
+    "right_leg_with_wheel_kg": 1.935,
+    "wheel_kg": 0.665,
+    "leg_weight_includes_wheel": true,
+    "leg_weight_excludes_hip_motors": true,
+    "hip_motors_body_mounted": true
+  },
+  "unchanged": [
+    "original source USD layers",
+    "all leg and wheel mass/COM/inertia",
+    "joint frames, limits and closed-chain topology",
+    "collision shapes and mechanical stops",
+    "motor limits, PD gains and policy observation/action semantics"
+  ],
+  "calibration_id": "owner_nominal_total14p2kg_body_revision_20261106",
+  "confirmed_on": "2026-11-06",
+  "authority": "owner_requested_nominal_total_in_chat",
+  "confirmation": "名义整车质量改为14.2 kg；相对13.64 kg新增0.56 kg全部属于机体，腿和轮保持原名义质量。",
+  "weighing_method": "owner_requested_nominal_total; not asserted to be a new weighing",
+  "source": "mine_closed_chain_training_body_plus1p3kg_20261026.usda",
+  "overlay": "mine_closed_chain_training_body14p2kg_20261106.usda",
+  "previous_calibration": "mine_closed_chain_training_body_plus1p3kg_20261026.json",
+  "calibrated_composed_total_mass_kg": 14.200000919401646,
+  "derived_mass_budget": {
+    "fixed_body_with_hip_motors_kg": 10.33,
+    "nonwheel_leg_kg": 1.27,
+    "left_leg_with_wheel_kg": 1.935,
+    "right_leg_with_wheel_kg": 1.935
+  },
+  "body_mass_properties": {
+    "base_link": {
+      "mass_kg": 10.330000877380371,
+      "com_local": [
+        0.0002029756869887933,
+        0.0003803904983215034,
+        -0.008357638493180275
+      ],
+      "principal_axes_xyzw": [
+        0.4514274597167969,
+        0.5578162670135498,
+        0.538905143737793,
+        0.44117507338523865
+      ],
+      "principal_inertia_kg_m2": [
+        0.13371168076992035,
+        0.1916123926639557,
+        0.10228660702705383
+      ],
+      "tensor_link_frame": [
+        [
+          0.10365424206348448,
+          -0.006221828368866533,
+          0.002547029392452315
+        ],
+        [
+          -0.00622182836886653,
+          0.13242569795931558,
+          0.0008612924384601348
+        ],
+        [
+          0.002547029392452316,
+          0.0008612924384601355,
+          0.19153074043812984
+        ]
+      ]
+    },
+    "LB_link": {
+      "mass_kg": 0.3945384919643402,
+      "com_local": [
+        -0.027248751372098923,
+        -0.07216387242078781,
+        -0.029872003942728043
+      ],
+      "principal_axes_xyzw": [
+        0.01815507560968399,
+        0.0367809534072876,
+        0.8253878355026245,
+        -0.5630741119384766
+      ],
+      "principal_inertia_kg_m2": [
+        0.00018001443822868168,
+        0.002406687941402197,
+        0.002532237209379673
+      ],
+      "tensor_link_frame": [
+        [
+          0.002109672314379141,
+          -0.000754964041848603,
+          5.662651718834167e-05
+        ],
+        [
+          -0.0007549640418486031,
+          0.0004892221186970241,
+          0.0001577017002656466
+        ],
+        [
+          5.662651718834167e-05,
+          0.0001577017002656466,
+          0.0025200451559343868
+        ]
+      ]
+    },
+    "LS_link": {
+      "mass_kg": 0.3823128044605255,
+      "com_local": [
+        -0.06786628067493439,
+        0.07021746039390564,
+        -0.006334378384053707
+      ],
+      "principal_axes_xyzw": [
+        0.006777632515877485,
+        0.006289738696068525,
+        -0.3833023011684418,
+        0.9235766530036926
+      ],
+      "principal_inertia_kg_m2": [
+        9.788690658751875e-05,
+        0.003350549377501011,
+        0.0034140117932111025
+      ],
+      "tensor_link_frame": [
+        [
+          0.0017289424763409112,
+          0.0016258588073400756,
+          3.902290339196264e-05
+        ],
+        [
+          0.0016258588073400759,
+          0.0017204350579058687,
+          -3.981707000022049e-05
+        ],
+        [
+          3.902290339196264e-05,
+          -3.981707000022049e-05,
+          0.0034130705430528525
+        ]
+      ]
+    },
+    "LW_link": {
+      "mass_kg": 0.6650000214576721,
+      "com_local": [
+        -0.00017242852482013404,
+        0.00010086333350045606,
+        -0.014499484561383724
+      ],
+      "principal_axes_xyzw": [
+        0.003871607594192028,
+        0.00013628376473207027,
+        0.9915722012519836,
+        -0.12949733436107635
+      ],
+      "principal_inertia_kg_m2": [
+        0.0005099578993394971,
+        0.0005024567944929004,
+        0.0007531667943112552
+      ],
+      "tensor_link_frame": [
+        [
+          0.0005094773856049262,
+          1.8641380149388576e-06,
+          1.860118132095799e-06
+        ],
+        [
+          1.8641380149388305e-06,
+          0.0005029519122698793,
+          3.042847325516218e-07
+        ],
+        [
+          1.860118132095799e-06,
+          3.042847325516218e-07,
+          0.0007531521902688472
+        ]
+      ]
+    },
+    "LL_link": {
+      "mass_kg": 0.4061262905597687,
+      "com_local": [
+        -0.001455462072044611,
+        0.002559427171945572,
+        0.024410607293248177
+      ],
+      "principal_axes_xyzw": [
+        -0.5279468297958374,
+        0.47213825583457947,
+        -0.22396865487098694,
+        0.669474184513092
+      ],
+      "principal_inertia_kg_m2": [
+        0.0001968907454283908,
+        0.00028555362951010466,
+        0.00028664153069257736
+      ],
+      "tensor_link_frame": [
+        [
+          0.00026811199293899635,
+          3.25957020015233e-05,
+          1.5918883045822986e-05
+        ],
+        [
+          3.25957020015233e-05,
+          0.00022930168462660777,
+          -2.801181888374183e-05
+        ],
+        [
+          1.591888304582298e-05,
+          -2.801181888374183e-05,
+          0.00027167222806546916
+        ]
+      ]
+    },
+    "LL1_link": {
+      "mass_kg": 0.021450502797961235,
+      "com_local": [
+        -0.03489026054739952,
+        -0.04412178695201874,
+        -0.0001240329584106803
+      ],
+      "principal_axes_xyzw": [
+        -6.715558775738373e-09,
+        -1.062625010206375e-08,
+        0.900075376033783,
+        -0.43573427200317383
+      ],
+      "principal_inertia_kg_m2": [
+        1.0057345889435965e-06,
+        3.286994979134761e-05,
+        3.3527703635627404e-05
+      ],
+      "tensor_link_frame": [
+        [
+          2.0610623500742187e-05,
+          -1.5502991003700263e-05,
+          -4.2382101914508324e-13
+        ],
+        [
+          -1.5502991003700263e-05,
+          1.3265060879549048e-05,
+          -5.500375103364474e-13
+        ],
+        [
+          -4.2382101914508324e-13,
+          -5.500375103364474e-13,
+          3.352770363562741e-05
+        ]
+      ]
+    },
+    "LL2_link": {
+      "mass_kg": 0.04194539040327072,
+      "com_local": [
+        0.0642038881778717,
+        -0.06136620044708252,
+        -0.005000000353902578
+      ],
+      "principal_axes_xyzw": [
+        1.2542508365243066e-08,
+        4.7092449939611924e-09,
+        -0.351502925157547,
+        0.9361867904663086
+      ],
+      "principal_inertia_kg_m2": [
+        5.412839072960196e-06,
+        0.00012471304216887802,
+        0.00012942678586114198
+      ],
+      "tensor_link_frame": [
+        [
+          5.708826536232893e-05,
+          5.911462737091251e-05,
+          1.5839704660405613e-12
+        ],
+        [
+          5.911462737091251e-05,
+          7.303761587950935e-05,
+          -1.510942020214542e-12
+        ],
+        [
+          1.5839704660405613e-12,
+          -1.510942020214542e-12,
+          0.00012942678586114198
+        ]
+      ]
+    },
+    "LL3_link": {
+      "mass_kg": 0.023626504465937614,
+      "com_local": [
+        -0.023148242384195328,
+        -0.052907656878232956,
+        -0.001137391198426485
+      ],
+      "principal_axes_xyzw": [
+        -3.927949077109361e-09,
+        -1.6646076517190522e-08,
+        0.8369096517562866,
+        -0.5473411083221436
+      ],
+      "principal_inertia_kg_m2": [
+        1.0608663387756678e-06,
+        3.676993947010487e-05,
+        3.744650166481733e-05
+      ],
+      "tensor_link_frame": [
+        [
+          3.103259619508528e-05,
+          -1.3113279632944683e-05,
+          -3.470483862559596e-13
+        ],
+        [
+          -1.3113279632944685e-05,
+          6.7982096137952865e-06,
+          -8.329852231203938e-13
+        ],
+        [
+          -3.470483862559596e-13,
+          -8.329852231203938e-13,
+          3.74465016648173e-05
+        ]
+      ]
+    },
+    "RB_link": {
+      "mass_kg": 0.3945384919643402,
+      "com_local": [
+        -0.027249524369835854,
+        0.07216563820838928,
+        0.044578004628419876
+      ],
+      "principal_axes_xyzw": [
+        0.03678160533308983,
+        0.018155818805098534,
+        -0.5630743503570557,
+        0.8253876566886902
+      ],
+      "principal_inertia_kg_m2": [
+        0.00018001440912485123,
+        0.0024065712932497263,
+        0.0025321205612272024
+      ],
+      "tensor_link_frame": [
+        [
+          0.0021095721328771217,
+          0.0007549234038579636,
+          5.6625047177749535e-05
+        ],
+        [
+          0.0007549234038579636,
+          0.0004892056918996531,
+          -0.0001576982889210677
+        ],
+        [
+          5.662504717774955e-05,
+          -0.0001576982889210677,
+          0.0025199284388250035
+        ]
+      ]
+    },
+    "RS_link": {
+      "mass_kg": 0.3823127746582031,
+      "com_local": [
+        -0.06786197423934937,
+        -0.07022178918123245,
+        -0.006334372330456972
+      ],
+      "principal_axes_xyzw": [
+        0.006226268596947193,
+        0.006930481642484665,
+        0.9235687851905823,
+        -0.38331952691078186
+      ],
+      "principal_inertia_kg_m2": [
+        9.788692113943398e-05,
+        0.0033505393657833338,
+        0.0034140024799853563
+      ],
+      "tensor_link_frame": [
+        [
+          0.0017290513252790716,
+          -0.0016258536549379032,
+          3.900671143030639e-05
+        ],
+        [
+          -0.001625853654937903,
+          0.001720316547812502,
+          3.983332581109698e-05
+        ],
+        [
+          3.9006711430306395e-05,
+          3.983332581109698e-05,
+          0.00341306089381655
+        ]
+      ]
+    },
+    "RW_link": {
+      "mass_kg": 0.6650000214576721,
+      "com_local": [
+        0.0001976302737602964,
+        -1.8474502212484367e-05,
+        -0.01453045941889286
+      ],
+      "principal_axes_xyzw": [
+        0.00013628376473207027,
+        0.003871607594192028,
+        -0.12949733436107635,
+        0.9915722012519836
+      ],
+      "principal_inertia_kg_m2": [
+        0.0005099578993394971,
+        0.0005024567944929004,
+        0.0007531667943112552
+      ],
+      "tensor_link_frame": [
+        [
+          0.0005094773856049262,
+          -1.8641380149388847e-06,
+          1.860118132095799e-06
+        ],
+        [
+          -1.8641380149388576e-06,
+          0.0005029519122698792,
+          -3.042847325516218e-07
+        ],
+        [
+          1.860118132095799e-06,
+          -3.042847325516218e-07,
+          0.0007531521902688472
+        ]
+      ]
+    },
+    "RL_link": {
+      "mass_kg": 0.40612635016441345,
+      "com_local": [
+        -0.0014547903556376696,
+        -0.0025605575647205114,
+        0.03251061215996742
+      ],
+      "principal_axes_xyzw": [
+        0.526492714881897,
+        0.4716298580169678,
+        0.22499503195285797,
+        0.6706324815750122
+      ],
+      "principal_inertia_kg_m2": [
+        0.00019689298642333597,
+        0.00028554993332363665,
+        0.00028663998818956316
+      ],
+      "tensor_link_frame": [
+        [
+          0.0002681096817411948,
+          -3.2595710275128e-05,
+          1.5922250566005777e-05
+        ],
+        [
+          -3.2595710275128e-05,
+          0.0002293025456020431,
+          2.800607981604345e-05
+        ],
+        [
+          1.5922250566005777e-05,
+          2.800607981604345e-05,
+          0.0002716706805932981
+        ]
+      ]
+    },
+    "RL1_link": {
+      "mass_kg": 0.021450502797961235,
+      "com_local": [
+        -0.03489025682210922,
+        0.04412179812788963,
+        -0.006875955034047365
+      ],
+      "principal_axes_xyzw": [
+        -1.3493017370080906e-08,
+        -4.958956356659883e-09,
+        -0.43573424220085144,
+        0.900075376033783
+      ],
+      "principal_inertia_kg_m2": [
+        1.0057345889435965e-06,
+        3.286994979134761e-05,
+        3.3527703635627404e-05
+      ],
+      "tensor_link_frame": [
+        [
+          2.0610621837312414e-05,
+          1.5502991397779854e-05,
+          -4.069771935669939e-13
+        ],
+        [
+          1.5502991397779854e-05,
+          1.3265062542978828e-05,
+          5.358327568150497e-13
+        ],
+        [
+          -4.069771935669938e-13,
+          5.358327568150497e-13,
+          3.3527703635627404e-05
+        ]
+      ]
+    },
+    "RL2_link": {
+      "mass_kg": 0.04194539040327072,
+      "com_local": [
+        0.06420388072729111,
+        0.061366211622953415,
+        0.00700000673532486
+      ],
+      "principal_axes_xyzw": [
+        -1.254261228211817e-08,
+        4.7092330035525265e-09,
+        0.3515029549598694,
+        0.9361867904663086
+      ],
+      "principal_inertia_kg_m2": [
+        5.412839072960196e-06,
+        0.00012471304216887802,
+        0.00012942678586114198
+      ],
+      "tensor_link_frame": [
+        [
+          5.708827195964903e-05,
+          -5.911462826090309e-05,
+          1.5839745142548913e-12
+        ],
+        [
+          -5.91146282609031e-05,
+          7.303760928218922e-05,
+          1.5109469876297963e-12
+        ],
+        [
+          1.5839745142548913e-12,
+          1.5109469876297959e-12,
+          0.00012942678586114187
+        ]
+      ]
+    },
+    "RL3_link": {
+      "mass_kg": 0.023626504465937614,
+      "com_local": [
+        -0.023148251697421074,
+        0.05290766805410385,
+        -0.0026126080192625523
+      ],
+      "principal_axes_xyzw": [
+        -5.779945411177323e-09,
+        -1.073726085820681e-08,
+        -0.5473410487174988,
+        0.8369096517562866
+      ],
+      "principal_inertia_kg_m2": [
+        1.0608663387756678e-06,
+        3.676993947010487e-05,
+        3.744650166481733e-05
+      ],
+      "tensor_link_frame": [
+        [
+          3.103259357852934e-05,
+          1.311328205074622e-05,
+          -3.5568775703011885e-13
+        ],
+        [
+          1.3113282050746218e-05,
+          6.798212230351217e-06,
+          8.094505893758612e-13
+        ],
+        [
+          -3.556877570301189e-13,
+          8.094505893758613e-13,
+          3.7446501664817306e-05
+        ]
+      ]
+    }
+  },
+  "body_payload": {
+    "added_body_mass_kg": 0.56,
+    "cumulative_added_body_mass_since_original12p34kg": 1.86,
+    "details": {
+      "coordinate_frame": "original_base_link_COM_X_forward",
+      "inertia_model": "same_shape_about_retained_com",
+      "intrinsic_payload_inertias_measured": false,
+      "absolute_payload_centres_measured": false,
+      "front_and_existing_rear_batteries_symmetric": true,
+      "payloads": [
+        {
+          "name": "owner_declared_body_mass_revision_to_vehicle14p2kg",
+          "mass_kg": 0.56
+        }
+      ],
+      "authority": "owner_requested_nominal_total_14.2kg_in_chat_2026-11-06",
+      "new_whole_vehicle_weighing_claimed": false,
+      "additional_mass_location_known": false,
+      "COM_and_inertia_assumption": "retain previous nominal body COM and scale its inertia by new/old body mass; location of the additional0.56kg is unspecified"
+    }
+  },
+  "inertia": {
+    "measured": false,
+    "body_method": "same_shape_about_retained_com: scale previous body tensor by10.33/9.77; added mass position unspecified",
+    "body_and_payload_coordinates_measured": false,
+    "leg_method": "mass = estimated material density * signed CAD solid volume; fit accessory effective density to measured nonwheel leg total; COM and inertia integrated in URDF link frames with parallel-axis theorem",
+    "wheel_method": "right wheel CAD principal moments mirrored into left frame; unmeasured"
+  },
+  "feedforward": {
+    "authority": "half current nominal whole-vehicle weight per leg",
+    "nominal_vehicle_mass_kg": 14.2,
+    "mass_per_leg_kg": 7.1,
+    "base_force_per_leg_n": 69.651,
+    "CAD_rigid_body_mass_sum_kg": 14.200000919401646,
+    "vehicle_mass_measured": false,
+    "firmware_reference_vehicle_mass_kg": 12.34,
+    "firmware_reference_base_force_n": 60.5277
+  },
+  "validation": {
+    "composed_USD_verified": true,
+    "composition_evidence": "mine_model/results/body14p2kg_20261106_v1/USD_composition_verification.json",
+    "native_PhysX_loading_verified": false,
+    "frozen_policy_test_pending": true
+  },
+  "qualification": "USD composition verified; native readback and frozen policy testing pending",
+  "historical_checkpoint_policy": "Retain saved asset and feedforward on historical replay; new tests and continuation explicitly override both.",
+  "sha256": {
+    "mine_closed_chain_training_body14p2kg_20261106.usda": "572211851edfa0c1c4ceb860725a9dd8399ba046239acb2c467fd1a18caa40c5",
+    "mine_closed_chain_training_body_plus1p3kg_20261026.usda": "5e28c3d0146f86ef563357b22a618153641f628a6fad493fa2cf6cfb77c77869"
+  },
+  "independent_leg_randomization": {
+    "maximum_relative_deviation": 0.2,
+    "preserve_each_leg_total": false,
+    "scale_each_link_inertia_with_mass": true,
+    "excluded_wheels": true
+  }
+}

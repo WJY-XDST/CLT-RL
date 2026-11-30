@@ -6,7 +6,7 @@
 把较长的抽样流程放在本文件，以免遮住观测、奖励和动作执行主线。
 """
 import torch
-from wheel_legged_gym_isaaclab.yaw_training import sample_grouped_motion
+from wheel_legged_gym_isaaclab.yaw_training import sample_grouped_motion, apply_high_turn_reversal_practice
 from wheel_legged_gym_isaaclab.height_commands import training_height_bounds
 from wheel_legged_gym_isaaclab.motion_curriculum import scale_training_motion
 
@@ -26,6 +26,17 @@ def resample_commands(self, env_ids):
         self._commands[env_ids, :3] = (
             self._command_ranges[:, 1] - self._command_ranges[:, 0]
         )[None, :] * rand + self._command_ranges[:, 0][None, :]
+        # 静止变高度训练也需要边界样本；旧模型默认关闭，保留原随机数顺序。
+        boundary_sampling = getattr(self.cfg.commands, 'fixed_speed_height_boundary_sampling', False)
+        if not isinstance(boundary_sampling, bool):
+            raise ValueError('fixed_speed_height_boundary_sampling must be boolean')
+        if boundary_sampling:
+            sample = torch.rand(env_ids.numel(), device=self.device)
+            half = self.cfg.commands.height_boundary_fraction / 2.0
+            low_ids = env_ids[sample < half]
+            high_ids = env_ids[(sample >= half) & (sample < 2.0 * half)]
+            self._commands[low_ids, 2] = self._command_ranges[2, 0]
+            self._commands[high_ids, 2] = self._command_ranges[2, 1]
     else:
         step = float(self.common_step_counter)
         standing_steps = float(self.cfg.commands.standing_only_steps)
@@ -62,7 +73,24 @@ def resample_commands(self, env_ids):
             env_ids, self.cfg.commands, progress, reverse_progress, yaw_progress,
             phase=self.common_step_counter // max(1, int(self.cfg.commands.resampling_time / self.step_dt)),
             dedicated_standing_count=self._dedicated_standing_count,
+            dedicated_spin_count=getattr(self, '_dedicated_spin_count', None),
         )
+        # 纯偏航组固定机体高度，隔离转向能力；静止组和混合组仍采样高度。
+        spin_count = getattr(self, '_dedicated_spin_count', None)
+        spin_height = getattr(self.cfg.commands, 'fixed_spin_height', None)
+        if spin_count is not None and spin_height is not None:
+            first = self._dedicated_standing_count
+            spin_ids = env_ids[(env_ids >= first) & (env_ids < first + spin_count)]
+            self._commands[spin_ids, 2] = spin_height
+        if getattr(self.cfg.commands, 'high_turn_reversal_fraction', 0.) != 0.:
+            speed, yaw, height = apply_high_turn_reversal_practice(
+                env_ids, speed, yaw, self._commands[env_ids, 2], self.cfg.commands,
+                num_envs=self.num_envs, standing_count=self._dedicated_standing_count,
+                spin_count=spin_count or 0,
+                phase=self.common_step_counter // max(1, int(self.cfg.commands.resampling_time / self.step_dt)),
+                high_height=progressive_height_max, progress=progress,
+                reverse_progress=reverse_progress, yaw_progress=yaw_progress)
+            self._commands[env_ids, 2] = height
         speed, yaw = scale_training_motion(speed, yaw, self.cfg.commands)
         self._commands[env_ids, 0] = speed
         self._commands[env_ids, 1] = yaw

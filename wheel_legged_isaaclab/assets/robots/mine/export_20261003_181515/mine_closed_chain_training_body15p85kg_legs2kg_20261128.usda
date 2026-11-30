@@ -1,0 +1,91 @@
+#usda 1.0
+(
+    defaultPrim = "mine_robot"
+    metersPerUnit = 1
+    subLayers = [
+        @mine_closed_chain_training_body15p85kg_20261114.usda@
+    ]
+    upAxis = "Z"
+)
+
+over "mine_robot"
+{
+    over "LB_link"
+    {
+        float3 physics:diagonalInertia = (0.00028348732, 0.0037900598, 0.003987775)
+        float physics:mass = 0.6213205
+    }
+
+    over "LL_link"
+    {
+        float3 physics:diagonalInertia = (0.00031006418, 0.00044969076, 0.000451404)
+        float physics:mass = 0.639569
+    }
+
+    over "LL1_link"
+    {
+        float3 physics:diagonalInertia = (0.000001583834, 0.0000517637, 0.000052799533)
+        float physics:mass = 0.03378032
+    }
+
+    over "LL2_link"
+    {
+        float3 physics:diagonalInertia = (0.000008524156, 0.0001963985, 0.0002038217)
+        float physics:mass = 0.06605574
+    }
+
+    over "LL3_link"
+    {
+        float3 physics:diagonalInertia = (0.0000016706557, 0.000057905418, 0.00005897087)
+        float physics:mass = 0.037207093
+    }
+
+    over "LS_link"
+    {
+        float3 physics:diagonalInertia = (0.00015415261, 0.0052764555, 0.0053763967)
+        float physics:mass = 0.6020674
+    }
+
+    over "RB_link"
+    {
+        float3 physics:diagonalInertia = (0.00028348726, 0.0037898761, 0.0039875912)
+        float physics:mass = 0.6213204
+    }
+
+    over "RL_link"
+    {
+        float3 physics:diagonalInertia = (0.0003100677, 0.00044968494, 0.00045140155)
+        float physics:mass = 0.63956904
+    }
+
+    over "RL1_link"
+    {
+        float3 physics:diagonalInertia = (0.000001583834, 0.000051763698, 0.000052799533)
+        float physics:mass = 0.033780318
+    }
+
+    over "RL2_link"
+    {
+        float3 physics:diagonalInertia = (0.000008524156, 0.00019639848, 0.0002038217)
+        float physics:mass = 0.06605573
+    }
+
+    over "RL3_link"
+    {
+        float3 physics:diagonalInertia = (0.0000016706556, 0.000057905418, 0.00005897087)
+        float physics:mass = 0.037207093
+    }
+
+    over "RS_link"
+    {
+        float3 physics:diagonalInertia = (0.00015415263, 0.0052764397, 0.005376382)
+        float physics:mass = 0.60206735
+    }
+
+    over "base_link"
+    {
+        float3 physics:diagonalInertia = (0.13617104, 0.19513671, 0.10416796)
+        float physics:mass = 10.52
+    }
+}
+

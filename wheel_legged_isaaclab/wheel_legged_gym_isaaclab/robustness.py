@@ -147,6 +147,8 @@ class RobustnessSession:
                 and torch.allclose(actual_inertia, inertias, atol=1.e-7, rtol=1.e-6)
                 and torch.allclose(actual_materials, materials, atol=1.e-6, rtol=1.e-6)):
             raise RuntimeError('Readback of randomized PhysX parameters differs from requested values')
+        if getattr(env.cfg, 'state_space', 0) and hasattr(env, 'refresh_privileged_physics'):
+            env.refresh_privileged_physics()
         self.evidence = dict(enabled=True, configuration=asdict(spec),
             nominal_mass_kg=before_mass.sum(-1).tolist(), actual_mass_kg=actual_mass.sum(-1).tolist(),
             nonwheel_mass_scale=scale[:, 0].tolist(), uniform_inertia_shape_scale=shape_ratio[:, 0].tolist(),

@@ -26,21 +26,8 @@ from wheel_legged_gym_isaaclab.mcu_hardware import gravity_feedforward, synchron
 from wheel_legged_gym_isaaclab.physics_contract import apply_force_iteration_setting
 from wheel_legged_gym_isaaclab.wheel_control import apply_wheel_action_limit, validated_wheel_action_limit
 from wheel_legged_gym_isaaclab.robot_model import validate_robot_contract
-from wheel_legged_gym_isaaclab.reward_signals import (
-    action_second_difference_penalty, horizontal_velocity_error_squared, merge_step_diagnostics,
-    height_tracking_kernel, wheel_action_overshoot_penalty,
-    joint_target_length_error_squared, validate_joint_target_length_reward,
-    guard_tracking_bonuses, validate_task_quality_gate,
-)
-from wheel_legged_gym_isaaclab.tracking_goal_feedback import (
-    load_tracking_goal_criteria, tracking_goal_violation_penalty,
-    tracking_goal_component_violation_penalty,
-    validate_tracking_goal_reward_config,
-)
-from wheel_legged_gym_isaaclab.yaw_training import (
-    TASK_NAMES, grouped_task_ids,
-    spin_center_velocity_penalty,
-)
+from wheel_legged_gym_isaaclab.reward_signals import merge_step_diagnostics
+from wheel_legged_gym_isaaclab.yaw_training import TASK_NAMES, grouped_task_ids
 from .wheel_legged_vmc_flat_env_cfg import WheelLeggedVMCFlatEnvCfg
 from .env_commands import resample_commands
 from wheel_legged_gym_isaaclab.joint_reset import configure_reset_pose
@@ -48,21 +35,14 @@ from wheel_legged_gym_isaaclab.joint_reset import configure_reset_pose
 REWARD_SCALE_FIELDS = {
     'track_lin_vel': 'tracking_lin_vel',
     'track_lin_vel_enhance': 'tracking_lin_vel_enhance',
-    'track_lin_vel_precise': 'tracking_lin_vel_precise',
     'track_ang_vel': 'tracking_ang_vel',
+    'track_ang_vel_enhance': 'tracking_ang_vel_enhance',
 }
 
 REWARD_NAMES = (
-    'track_lin_vel', 'track_lin_vel_enhance', 'track_lin_vel_precise',
-    'lin_vel_error_sq', 'standing_velocity', 'base_height_error_sq', 'joint_target_leg_length_error_sq',
-    'track_ang_vel', 'yaw_rate_error_sq', 'spin_center_velocity',
-    'base_height', 'nominal_state', 'standing_leg_angle',
-    'standing_wheel_tracking', 'lin_vel_z', 'ang_vel_xy',
-    'orientation', 'dof_vel', 'dof_acc',
-    'torques', 'action_rate', 'action_smooth',
-    'leg_length_action_saturation', 'leg_length_action_difference', 'leg_length_target_underreach',
-    'joint_position_action_saturation', 'wheel_action_saturation', 'collision', 'dof_pos_limits',
-    'termination',
+    'track_lin_vel', 'track_lin_vel_enhance', 'track_ang_vel', 'track_ang_vel_enhance',
+    'base_height', 'nominal_state', 'lin_vel_z', 'ang_vel_xy', 'orientation',
+    'dof_vel', 'dof_acc', 'torques', 'action_rate', 'action_smooth', 'collision', 'dof_pos_limits',
 )
 
 
@@ -167,9 +147,15 @@ class WheelLeggedVMCFlatEnv(DirectRLEnv):
             int(self.num_envs * self.cfg.commands.standing_env_fraction)
             if self.cfg.commands.grouped_training and self.cfg.commands.fixed_standing_groups else None
         )
+        self._dedicated_spin_count = (
+            int(self.num_envs * self.cfg.commands.fixed_spin_env_fraction)
+            if self._dedicated_standing_count is not None and self.cfg.commands.fixed_spin_env_fraction > 0.
+            else None
+        )
         if self.cfg.commands.grouped_training:
             groups = grouped_task_ids(torch.arange(self.num_envs),
-                                      dedicated_standing_count=self._dedicated_standing_count)
+                                      dedicated_standing_count=self._dedicated_standing_count,
+                                      dedicated_spin_count=self._dedicated_spin_count)
             counts = torch.bincount(groups, minlength=len(TASK_NAMES))
             print(f"[INFO] Command task groups: {dict(zip(TASK_NAMES, counts.tolist()))}", flush=True)
             if self._dedicated_standing_count is not None:
@@ -193,12 +179,30 @@ class WheelLeggedVMCFlatEnv(DirectRLEnv):
         self._l0_ref_applied = torch.zeros(self.num_envs, 2, device=self.device)
         self._theta0_ref_applied = torch.zeros_like(self._l0_ref_applied)
         self._joint_position_ref_applied = torch.zeros(self.num_envs, 4, device=self.device)
+        self._distributed_joint_gravity = None
+        from wheel_legged_gym_isaaclab.joint_gravity_compensation import (
+            gravity_contract, DISTRIBUTED_JOINT_GRAVITY, load_gravity_profile, DistributedJointGravity,
+        )
+        gravity_mode,_ = gravity_contract(self.cfg.to_dict())
+        if gravity_mode == DISTRIBUTED_JOINT_GRAVITY:
+            if self.cfg.leg_control_mode != DIRECT_JOINT_POSITION_MODE:
+                raise ValueError('Distributed joint gravity requires direct joint-position control')
+            profile = load_gravity_profile(self.cfg.leg_joint_gravity_model_path,
+                                           self.cfg.leg_joint_gravity_model_sha256)
+            import hashlib
+            from pathlib import Path
+            if hashlib.sha256(Path(self.cfg.robot.spawn.usd_path).read_bytes()).hexdigest()!=profile['source_asset_sha256']:
+                raise ValueError('Joint gravity profile was built for another composed robot asset')
+            self._distributed_joint_gravity = DistributedJointGravity(
+                profile, backend='torch', device=self.device, dtype=self._L0.dtype,
+            )
         if self.cfg.leg_control_mode == DIRECT_JOINT_POSITION_MODE:
             # Validate once, not via GPU synchronizations on every substep.
             joint_position_targets(
                 self._joint_position_ref_applied, self.cfg.leg_joint_position_offset,
                 self.cfg.leg_joint_position_scale, self._robot.data.joint_pos_limits[:, self._leg_joint_ids],
                 self.cfg.leg_joint_target_limit_margin,
+                action_clip=self.cfg.leg_joint_action_clip,
             )
 
         # termination bookkeeping
@@ -215,21 +219,50 @@ class WheelLeggedVMCFlatEnv(DirectRLEnv):
             key: torch.zeros(self.num_envs, dtype=torch.float, device=self.device)
             for key in REWARD_NAMES
         }
-        self._tracking_goal_criteria = None
-        self._tracking_goal_evidence = None
-        if (self.cfg.rewards.tracking_goal_violation != 0.
-                or self.cfg.rewards.tracking_goal_component_violation != 0.):
-            self._tracking_goal_criteria, self._tracking_goal_evidence = load_tracking_goal_criteria()
-            for key in ('tracking_goal_violation', 'tracking_goal_component_violation'):
-                if getattr(self.cfg.rewards, key) != 0.:
-                    self._episode_sums[key] = torch.zeros(
-                        self.num_envs, dtype=torch.float, device=self.device)
+        self._zero_yaw_bias_rate = None
+        if self.cfg.rewards.zero_yaw_bias_penalty > 0.:
+            self._zero_yaw_bias_rate = torch.zeros_like(self._fail_buf)
+            self._zero_yaw_bias_alpha = 1. - math.exp(-self.step_dt / .25)
+            self._episode_sums['zero_yaw_bias_penalty'] = torch.zeros_like(self._fail_buf)
+        self._steady_yaw_bias_rate = None
+        if self.cfg.rewards.steady_yaw_bias_penalty > 0.:
+            self._steady_yaw_bias_rate = torch.zeros_like(self._fail_buf)
+            self._previous_steady_yaw_commands = torch.zeros_like(self._commands)
+            self._steady_yaw_steps = torch.zeros(self.num_envs, dtype=torch.long, device=self.device)
+            self._steady_yaw_required_steps = math.ceil(.5 / self.step_dt)
+            self._steady_yaw_bias_alpha = 1. - math.exp(-self.step_dt / .25)
+            self._episode_sums['steady_yaw_bias_penalty'] = torch.zeros_like(self._fail_buf)
+        # 失稳是一次事件，单独累计；默认关闭时保持历史16项日志不变。
+        if self.cfg.rewards.termination < 0.:
+            self._episode_sums["termination"] = torch.zeros(self.num_envs, device=self.device)
         self._last_reward_terms: dict[str, torch.Tensor] = {}
         self._tracking_diagnostics: dict[str, float] = {}
         self._command_resample_step = torch.zeros(self.num_envs, dtype=torch.long, device=self.device)
 
         # LAB 的 _robot.data 是带时间戳的状态缓存，scene.update() 推进后按需刷新。
         self._base_height = self._robot.data.root_pos_w[:, 2]
+
+        # 特权参数在物理属性写入后读回并缓存，不在每个控制步把 PhysX 参数搬到 CPU。
+        # 域随机化模块写入质量/质心/材质后可调用 refresh_privileged_physics() 更新。
+        self._privileged_nominal_com = None
+        self._privileged_nominal_motor_positions = self._robot.data.default_joint_pos[:, self._torque_joint_ids].clone()
+        if self.cfg.state_space:
+            self.refresh_privileged_physics()
+
+    def refresh_privileged_physics(self):
+        """读取本车真实的 PhysX 参数；不是用随机范围或请求值充当 critic 标签。"""
+        view = self._robot.root_physx_view
+        body = self._robot.body_names.index('base_link')
+        mass = view.get_masses()[:, body].to(self.device).clone()
+        com = view.get_coms()[:, body, :3].to(self.device).clone()
+        materials = view.get_material_properties().to(self.device)
+        if self._privileged_nominal_com is None:
+            self._privileged_nominal_com = com.clone()
+        self._privileged_mass_deviation = mass - mass.mean()
+        self._privileged_com_offset = com - self._privileged_nominal_com
+        # 复旦对全部形状使用统一系数；本车可能有不同形状材质，标签取形状均值。
+        self._privileged_friction = materials[..., 0].mean(dim=1)
+        self._privileged_restitution = materials[..., 2].mean(dim=1)
 
     def _setup_scene(self):
         # LAB 在基类初始化期间调用此钩子；这里构建场景，不执行策略推理。
@@ -285,7 +318,13 @@ class WheelLeggedVMCFlatEnv(DirectRLEnv):
                 drive.CreateTargetVelocityAttr(0.0)
         # 注册到 LAB scene，后续 scene.write_data_to_sim()/update()/reset()
         self.scene.articulations["robot"] = self._robot
-        from wheel_legged_gym_isaaclab.mine_collision_filters import relocate_collision_groups
+        from wheel_legged_gym_isaaclab.mine_collision_filters import (
+            disable_limit_block_collisions, relocate_collision_groups,
+        )
+        self.limit_block_collision_readback = {}
+        env_paths = self.scene.env_prim_paths
+        if not self.cfg.limit_block_collisions:
+            block_paths = disable_limit_block_collisions(self.sim.stage, env_paths[0] + '/Robot')
         relocate_collision_groups(self.sim.stage, self.scene.env_prim_paths)
         # LAB 按配置的 prim_path 建立接触传感器；读取 .data 才取得力数据。
         self._contact_sensor = ContactSensor(self.cfg.contact_sensor)
@@ -296,6 +335,15 @@ class WheelLeggedVMCFlatEnv(DirectRLEnv):
         self._terrain = self.cfg.terrain.class_type(self.cfg.terrain)
         # clone 将 env_0 扩展成各 env。False 表示继承源 USD，而不是完整复制；
         self.scene.clone_environments(copy_from_source=False)
+        if not self.cfg.limit_block_collisions:
+            for env_path in (env_paths[0], env_paths[-1]):
+                for block_path in block_paths:
+                    path = env_path + '/Robot' + block_path
+                    prim = self.sim.stage.GetPrimAtPath(path)
+                    enabled = UsdPhysics.CollisionAPI(prim).GetCollisionEnabledAttr().Get() if prim else None
+                    if enabled is not False:
+                        raise RuntimeError(f'Limit-block collision is not disabled at {path}')
+                    self.limit_block_collision_readback[path] = enabled
         if self.device == "cpu":
             # CPU 路径显式过滤不同 env 的互撞；地形 prim 是所有 env 共用的地面。
             self.scene.filter_collisions(global_prim_paths=[self.cfg.terrain.prim_path])
@@ -309,11 +357,9 @@ class WheelLeggedVMCFlatEnv(DirectRLEnv):
         # Episode events belong to this step only; a step without resets must
         # not repeat the previous step's ended episodes in RSL's rollout log.
         self.extras['log'] = {}
-        # Preserve raw Gaussian outputs; leg targets keep their unit envelope.
+        # Preserve raw Gaussian outputs for the configured leg-position map.
         # A separately saved wheel clamp supplies transient reference headroom.
-        self._raw_actions = torch.nan_to_num(
-            actions, nan=0.0, posinf=1.0, neginf=-1.0
-        )
+        self._raw_actions = torch.nan_to_num(actions, nan=0.0, posinf=1.0, neginf=-1.0)
         self._actions = torch.clamp(self._raw_actions, -1.0, 1.0)
         self._actions = apply_wheel_action_limit(
             self._actions, self._raw_actions, self.cfg.wheel_action_limit,
@@ -413,7 +459,7 @@ class WheelLeggedVMCFlatEnv(DirectRLEnv):
         target, applied = joint_position_targets(
             self._raw_actions[:, LEG_ACTION_COLUMNS], self.cfg.leg_joint_position_offset,
             self.cfg.leg_joint_position_scale, self._robot.data.joint_pos_limits[:, self._leg_joint_ids],
-            self.cfg.leg_joint_target_limit_margin, validate=False,
+            self.cfg.leg_joint_target_limit_margin, action_clip=self.cfg.leg_joint_action_clip, validate=False,
         )
         self._actions[:, LEG_ACTION_COLUMNS] = applied
         self._joint_position_ref_applied = target
@@ -422,10 +468,7 @@ class WheelLeggedVMCFlatEnv(DirectRLEnv):
         # 直接关节模式的显式 effort 只含重力前馈，不能叠加另一套 VMC 反馈。
         torques = torch.zeros_like(self._actions)
         if self.cfg.leg_joint_gravity_feedforward:
-            t1, t2 = five_bar_torques(
-                self._five_bar_jacobian, self._get_gravity_feedforward(), torch.zeros_like(self._theta0),
-            )
-            gravity_effort = torch.stack((t1[:, 0], t2[:, 0], t1[:, 1], t2[:, 1]), dim=-1)
+            gravity_effort = self._get_direct_joint_gravity_effort()
             self._leg_gravity_effort_applied = gravity_effort.clamp(-self.cfg.leg_effort_limit, self.cfg.leg_effort_limit)
         else:
             self._leg_gravity_effort_applied.zero_()
@@ -441,6 +484,20 @@ class WheelLeggedVMCFlatEnv(DirectRLEnv):
         length, angle, _, _ = five_bar_state(target[:, ::2], target[:, 1::2], **self.cfg.five_bar_geometry)
         self._l0_ref_applied = length
         self._theta0_ref_applied = angle
+
+    def _get_direct_joint_gravity_effort(self):
+        """Gravity torque only; policy targets and PD gains are unchanged."""
+        if self._distributed_joint_gravity is not None:
+            return self._distributed_joint_gravity.compute(
+                self._robot.data.joint_pos[:, self._leg_joint_ids],
+                self._robot.data.projected_gravity_b, self._L0, self._theta0,
+                self._five_bar_jacobian,
+            )
+        # Keep the exact legacy operation order for old checkpoint replay.
+        t1,t2 = five_bar_torques(
+            self._five_bar_jacobian, self._get_gravity_feedforward(), torch.zeros_like(self._theta0),
+        )
+        return torch.stack((t1[:,0],t2[:,0],t1[:,1],t2[:,1]),dim=-1)
 
     def _wheel_effort_from_reference(self, reference):
         """Shared forward-positive wheel controller for both leg modes."""
@@ -519,6 +576,8 @@ class WheelLeggedVMCFlatEnv(DirectRLEnv):
         # base height (flat ground)
         self._base_height = self._robot.data.root_pos_w[:, 2]
 
+        # critic 使用移位前的两步动作；读取观测仍沿用原有的动作历史推进顺序。
+        privileged_previous_actions = self._last_actions.clone() if self.cfg.state_space else None
         # store previous actions for reward computation
         self._last_actions[:, :, 1] = self._last_actions[:, :, 0]
         self._last_actions[:, :, 0] = self._actions[:]
@@ -559,7 +618,22 @@ class WheelLeggedVMCFlatEnv(DirectRLEnv):
             self.extras['log'] = merge_step_diagnostics(
                 self.extras.get('log', {}), self._tracking_diagnostics,
             )
-        return {"policy": obs}
+        if not self.cfg.state_space:
+            return {"policy": obs}  # 兼容旧的对称 actor/critic 检查点。
+        from wheel_legged_gym_isaaclab.privileged_observations import build_privileged_observation
+        data = self._robot.data
+        critic = build_privileged_observation(
+            obs, body_velocity=data.root_lin_vel_b, previous_actions=privileged_previous_actions,
+            motor_acceleration=data.joint_acc[:, self._torque_joint_ids],
+            height=data.root_pos_w[:, 2], motor_torque=data.applied_torque[:, self._torque_joint_ids],
+            body_mass_deviation=self._privileged_mass_deviation, body_com_offset=self._privileged_com_offset,
+            default_motor_position_offset=(data.default_joint_pos[:, self._torque_joint_ids]
+                                           - self._privileged_nominal_motor_positions),
+            friction=self._privileged_friction, restitution=self._privileged_restitution,
+            linear_velocity_scale=self.cfg.obs_scales.lin_vel,
+            height_scale=self.cfg.obs_scales.height_measurements,
+        )
+        return {"policy": obs, "critic": critic}
 
     def _get_leg_observation(self):
         if self.cfg.leg_control_mode == DIRECT_JOINT_POSITION_MODE:
@@ -590,7 +664,7 @@ class WheelLeggedVMCFlatEnv(DirectRLEnv):
             (wheel_vel_raw[:, 0], -wheel_vel_raw[:, 1]), dim=1
         )
 
-    def _get_heading_frame_horizontal_velocity(self) -> torch.Tensor:
+    def _get_heading_frame_horizontal_velocity(self, *, use_link_origin: bool = False) -> torch.Tensor:
         """Return horizontal velocity in the yaw-aligned heading frame.
 
         Unlike ``root_lin_vel_b[:, :2]``, this projection is independent of
@@ -608,7 +682,9 @@ class WheelLeggedVMCFlatEnv(DirectRLEnv):
         heading_left = torch.stack(
             (-heading_forward[:, 1], heading_forward[:, 0]), dim=1
         )
-        velocity_xy_w = self._robot.data.root_lin_vel_w[:, :2]
+        data = self._robot.data
+        velocity_w = data.root_link_lin_vel_w if use_link_origin else data.root_com_lin_vel_w
+        velocity_xy_w = velocity_w[:, :2]
         return torch.stack(
             (
                 torch.sum(velocity_xy_w * heading_forward, dim=1),
@@ -652,254 +728,153 @@ class WheelLeggedVMCFlatEnv(DirectRLEnv):
     # ---- 奖励 ----
 
     def _get_rewards(self) -> torch.Tensor:
-        self._update_forward_kinematics()
-        root_lin_vel_b = self._robot.data.root_lin_vel_b
-        root_ang_vel_b = self._robot.data.root_ang_vel_b
-        proj_gravity = self._robot.data.projected_gravity_b
-        joint_pos = self._robot.data.joint_pos
-        joint_vel = self._robot.data.joint_vel
-        joint_acc = self._robot.data.joint_acc
-        torque = self._robot.data.applied_torque
-        contact_forces = self._contact_sensor.data.net_forces_w
-        heading_velocity = self._get_heading_frame_horizontal_velocity()
-        wheel_velocity = self._get_wheel_vel_forward_positive()
+        """复旦平地奖励及可选高度约束：计算、加权、裁剪，再求和。
 
-        # 使用航向对齐的水平速度，避免机身倾斜改变“实际前进速度”的定义。
-        lin_vel_error = torch.square(
-            self._commands[:, 0] - heading_velocity[:, 0]
-        )
-        lin_vel_penalty = horizontal_velocity_error_squared(
-            heading_velocity, self._commands[:, 0], self.cfg.rewards.lin_vel_error_lateral_multiplier,
-        )
-        r_track_lin = torch.exp(-lin_vel_error / self.cfg.rewards.tracking_sigma)
-        r_track_lin_enhance = (
-            torch.exp(
-                -lin_vel_error / self.cfg.rewards.tracking_sigma_enhance
-            )
-            - 1.0
-        )
-        r_track_lin_precise = torch.exp(
-            -lin_vel_error / self.cfg.rewards.tracking_sigma_precise
-        )
-        standing = (torch.abs(self._commands[:, 0]) < 0.01) & (
-            torch.abs(self._target_lin_vel_x) < 0.01
-        )
-        r_standing_velocity = torch.sum(torch.square(heading_velocity), dim=1) * standing
-        r_standing_leg_angle = torch.sum(self._theta0.square(), dim=1) * standing
-        wheel_reference = self._actions[:, (2, 5)] * self.cfg.action_scale_vel
-        r_standing_wheel_tracking = torch.sum(
-            (wheel_velocity - wheel_reference).square(), dim=1
-        ) * (standing & (self._commands[:, 1].abs() < 0.01))
-        ang_vel_error = torch.square(self._commands[:, 1] - root_ang_vel_b[:, 2])
-        r_track_ang = torch.exp(-ang_vel_error / self.cfg.rewards.tracking_sigma_ang)
-        r_spin_center = spin_center_velocity_penalty(
-            wheel_velocity, self.cfg.wheel_radius,
-            self._commands[:, 0], self._target_lin_vel_x, self._commands[:, 1],
-        )
-        base_height_error = torch.square(
-            self._robot.data.root_pos_w[:, 2] - self._commands[:, 2]
-        )
-        if self.cfg.rewards.base_height < 0:
-            r_base_height = torch.sqrt(base_height_error)
+        本车有额外被动闭链关节，电机项只选取六个实际执行器。
+        机体高度采用当前零高平地上的 root z；奖励不读取目标腿长。
+        """
+        self._update_forward_kinematics()
+        data = self._robot.data
+        settings = self.cfg.rewards
+        motor_ids = self._torque_joint_ids  # LB、LL、LW、RB、RL、RW。
+        leg_columns = (0, 1, 3, 4)
+        motor_pos = data.joint_pos[:, motor_ids]
+        motor_vel = data.joint_vel[:, motor_ids]
+        motor_acc = data.joint_acc[:, motor_ids]
+        motor_torque = data.applied_torque[:, motor_ids]
+
+        # 复旦使用机体系前向速度和 yaw 角速度；enhance 的宽度是原核的 10 倍。
+        lin_vel_error = (self._commands[:, 0] - data.root_lin_vel_b[:, 0]).square()
+        yaw_command = self._commands[:, 1]
+        yaw_rate_error = yaw_command - data.root_ang_vel_b[:, 2]
+        ang_vel_error = yaw_rate_error.square()
+        height_error = data.root_pos_w[:, 2] - self._commands[:, 2]
+        theta_difference = (self._theta0[:, 0] - self._theta0[:, 1]).square()
+        if settings.base_height < 0.:
+            r_base_height = height_error.abs()
         else:
-            r_base_height = height_tracking_kernel(
-                self._robot.data.root_pos_w[:, 2], self._commands[:, 2],
-                self.cfg.rewards.base_height_sigma, self.cfg.rewards.base_height_relative_deadband,
-            )
-        theta_difference = torch.square(self._theta0[:, 0] - self._theta0[:, 1])
-        if self.cfg.rewards.nominal_state < 0:
+            r_base_height = torch.exp(-height_error.square() / settings.base_height_sigma)
+            if settings.base_height_precision_penalty > 0.:
+                r_base_height -= settings.base_height_precision_penalty * (
+                    1. - torch.exp(-height_error.square() / settings.base_height_precision_sigma))
+            if settings.base_height_large_error_coef > 0.:
+                # 实际高度误差：小误差二次、大误差线性，不惩罚策略用目标角偏置补偿负载。
+                # 以20mm为转折的试验仍保留高斯核；下沉越深持续扣分，避免旧精细项趋于常数。
+                normalized_error = height_error.abs() / settings.base_height_large_error_scale_m
+                height_cost = torch.where(normalized_error <= 1.,
+                                          .5 * normalized_error.square(), normalized_error - .5)
+                r_base_height -= settings.base_height_large_error_coef * height_cost
+        if settings.nominal_state < 0.:
             r_nominal_state = theta_difference
         else:
-            r_nominal_state = torch.exp(-theta_difference / 0.1)
-        r_lin_vel_z = torch.square(root_lin_vel_b[:, 2])
-        r_ang_vel_xy = torch.sum(torch.square(root_ang_vel_b[:, :2]), dim=1)
-        # 小角度时投影重力 x 主要反映 pitch，y 主要反映 roll。
-        r_orientation = torch.square(proj_gravity[:, 0]) + (
-            self.cfg.rewards.orientation_roll_multiplier
-            * torch.square(proj_gravity[:, 1])
-        )
-        r_dof_vel = torch.sum(torch.square(joint_vel[:, self._leg_joint_ids]), dim=1)
-        r_dof_acc = torch.sum(torch.square(joint_acc), dim=1)
-        r_torques = torch.sum(torch.square(torque), dim=1)
-        r_action_rate = torch.sum(torch.square(self._last_actions[:, :, 0] - self._actions), dim=1)
-        r_action_smooth = action_second_difference_penalty(
-            self._actions, self._last_actions[:, :, 0], self._last_actions[:, :, 1],
-            self.cfg.rewards.action_smooth_wheel_multiplier,
-        )
-        r_wheel_action_saturation = wheel_action_overshoot_penalty(self._raw_actions)
-        # 软饱和读取执行裁剪前的动作，使超出 ±1 的输出仍能被区分和惩罚。
-        zero = torch.zeros_like(self._raw_actions[:, 0])
-        if self.cfg.leg_control_mode == DIRECT_JOINT_POSITION_MODE:
-            # 直接模式的 1/4 列是关节角动作，不能再套用虚拟腿长度动作惩罚。
-            r_leg_length_action_saturation = r_leg_length_action_difference = r_leg_length_target_underreach = zero
-            raw_joint_actions = self._raw_actions[:, LEG_ACTION_COLUMNS].clamp(-10., 10.)
-            r_joint_position_action_saturation = torch.relu(
-                raw_joint_actions.abs() - self.cfg.rewards.joint_position_action_soft_limit,
-            ).square().sum(dim=1)
-        else:
-            raw_length_actions = self._raw_actions[:, (1, 4)].clamp(-10.0, 10.0)
-            r_leg_length_action_saturation = torch.relu(
-                raw_length_actions.abs() - self.cfg.rewards.leg_length_action_soft_limit,
-            ).square().sum(dim=1)
-            r_leg_length_action_difference = (self._actions[:, 1] - self._actions[:, 4]).square()
-            leg_length_refs = (
-                self._raw_actions[:, (1, 4)].clamp(-1.0, 1.0) * self.cfg.action_scale_l0 + self.cfg.l0_offset
-            )
-            minimum_leg_length_ref = (
-                self._commands[:, 2:3] + self.cfg.rewards.leg_length_target_height_offset
-            ).clamp(max=self.cfg.rewards.leg_length_target_cap)
-            r_leg_length_target_underreach = torch.relu(
-                minimum_leg_length_ref - leg_length_refs,
-            ).square().mean(dim=1)
-            r_joint_position_action_saturation = zero
-        contact_force_norm = torch.norm(
-            contact_forces[:, self._penalised_contact_ids, :], dim=-1
-        )
-        r_collision = torch.sum(
-            1.0 * (contact_force_norm > self.cfg.collision_force_threshold), dim=1
-        )
-        dof_pos_limits = self._robot.data.joint_pos_limits
-        leg_pos = joint_pos[:, self._leg_joint_ids]
-        leg_pos_limits = dof_pos_limits[:, self._leg_joint_ids]
-        out_of_limits = -(leg_pos - leg_pos_limits[:, :, 0]).clip(max=0.0)
-        out_of_limits += (leg_pos - leg_pos_limits[:, :, 1]).clip(min=0.0)
-        r_dof_pos_limits = torch.sum(out_of_limits, dim=1)
-        # Keep each signal and its config scale in one auditable table.
-        signals = {
-            "track_lin_vel": r_track_lin,
-            "track_lin_vel_enhance": r_track_lin_enhance,
-            "track_lin_vel_precise": r_track_lin_precise,
-            "lin_vel_error_sq": lin_vel_penalty,
-            "standing_velocity": r_standing_velocity,
-            "base_height_error_sq": base_height_error,
-            "joint_target_leg_length_error_sq": joint_target_length_error_squared(
-                self._l0_ref_applied, self._commands[:, 2], self.cfg.rewards.leg_length_target_height_offset,
-            ) if self.cfg.leg_control_mode == DIRECT_JOINT_POSITION_MODE and self.cfg.rewards.joint_target_leg_length_error_sq else zero,
-            "track_ang_vel": r_track_ang,
-            "yaw_rate_error_sq": ang_vel_error,
-            "spin_center_velocity": r_spin_center,
-            "base_height": r_base_height,
-            "nominal_state": r_nominal_state,
-            "lin_vel_z": r_lin_vel_z,
-            "ang_vel_xy": r_ang_vel_xy,
-            "orientation": r_orientation,
-            "dof_vel": r_dof_vel,
-            "dof_acc": r_dof_acc,
-            "torques": r_torques,
-            "action_rate": r_action_rate,
-            "action_smooth": r_action_smooth,
-            "leg_length_action_saturation": r_leg_length_action_saturation,
-            "leg_length_action_difference": r_leg_length_action_difference,
-            "leg_length_target_underreach": r_leg_length_target_underreach,
-            "joint_position_action_saturation": r_joint_position_action_saturation,
-            "wheel_action_saturation": r_wheel_action_saturation,
-            "collision": r_collision,
-            "dof_pos_limits": r_dof_pos_limits,
-        }
-        signals = guard_tracking_bonuses(signals, self._robot.data.root_pos_w[:, 2], self._commands[:, 2],
-                                        proj_gravity, self._tracking_goal_criteria, self.cfg.rewards.tracking_task_quality_gate_floor)
-        rewards = {
-            key: value * getattr(self.cfg.rewards, REWARD_SCALE_FIELDS.get(key, key)) * self.step_dt
-            for key, value in signals.items()
-            if key != 'joint_target_leg_length_error_sq' or self.cfg.rewards.joint_target_leg_length_error_sq
-        }
+            r_nominal_state = torch.exp(-theta_difference / .1)
 
-        # 各项负奖励单独设上限，避免姿态等平方代价过早进入通用裁剪平坦区。
-        reward_bound = self.cfg.rewards.clip_single_reward * self.step_dt
-        penalty_bounds = {
-            "nominal_state": self.cfg.rewards.nominal_state_penalty_clip * self.step_dt,
-            "orientation": self.cfg.rewards.orientation_penalty_clip * self.step_dt,
-            "base_height_error_sq": self.cfg.rewards.base_height_penalty_clip * self.step_dt,
-            "joint_target_leg_length_error_sq": self.cfg.rewards.base_height_penalty_clip * self.step_dt,
-            "standing_leg_angle": self.cfg.rewards.standing_leg_angle_penalty_clip * self.step_dt,
-            "lin_vel_error_sq": self.cfg.rewards.lin_vel_penalty_clip * self.step_dt,
-            "yaw_rate_error_sq": self.cfg.rewards.yaw_rate_penalty_clip * self.step_dt,
-            "standing_wheel_tracking": self.cfg.rewards.standing_wheel_penalty_clip * self.step_dt,
-            "action_rate": self.cfg.rewards.action_rate_penalty_clip * self.step_dt,
-            "action_smooth": self.cfg.rewards.action_smooth_penalty_clip * self.step_dt,
-            "wheel_action_saturation": self.cfg.rewards.wheel_action_saturation_penalty_clip * self.step_dt,
+        # 可选的单项对照：运动正奖励也依赖实际机体高度是否接近命令。
+        # 连续衰减并保留非零下限，不读取目标腿长，也不改变执行器或动作。
+        motion_height_gate = None
+        if settings.motion_height_gate:
+            floor = settings.motion_height_gate_floor
+            # 默认沿用旧核；单项试验只收紧运动得分条件，保留高度本身的宽核。
+            gate_sigma = (settings.base_height_sigma if settings.motion_height_gate_sigma == 0.
+                          else settings.motion_height_gate_sigma)
+            motion_height_gate = floor + (1. - floor) * torch.exp(
+                -height_error.square() / gate_sigma)
+
+        # 实际关节软限位与复旦一致；被动关节不重复计入电机运动代价。
+        limits = data.joint_pos_limits[:, self._leg_joint_ids]
+        midpoint = limits.mean(dim=-1)
+        half_range = (limits[..., 1] - limits[..., 0]) * settings.soft_dof_pos_limit / 2
+        lower, upper = midpoint - half_range, midpoint + half_range
+        leg_pos = motor_pos[:, leg_columns]
+        out_of_limits = ((lower - leg_pos).clamp_min(0.)
+                         + (leg_pos - upper).clamp_min(0.)).sum(dim=1)
+        previous = self._last_actions[:, :, 0]
+        previous_previous = self._last_actions[:, :, 1]
+        second_difference = self._actions - 2 * previous + previous_previous
+        contact_forces = self._contact_sensor.data.net_forces_w[:, self._penalised_contact_ids]
+
+        r_lin_vel_enhance = torch.exp(-lin_vel_error / (10 * settings.tracking_sigma)) - 1.
+        if settings.standing_speed_precision_penalty > 0.:
+            # 命令斜坡到零后才加强停车；前后漂移同样扣分，纯偏航时也抑制平移。
+            stop_command = self._commands[:, 0].abs() < 1.e-4
+            r_lin_vel_enhance -= settings.standing_speed_precision_penalty * stop_command * (
+                1. - torch.exp(-lin_vel_error / settings.standing_speed_precision_sigma))
+
+        # 所有奖励信号只在这一处定义；不再分 profile 跳到另一份奖励实现。
+        signals = {
+            'track_lin_vel': torch.exp(-lin_vel_error / settings.tracking_sigma),
+            'track_lin_vel_enhance': r_lin_vel_enhance,
+            'track_ang_vel': torch.exp(-ang_vel_error / settings.tracking_sigma_ang),
+            'track_ang_vel_enhance': torch.exp(-ang_vel_error / (10 * settings.tracking_sigma_ang)) - 1.,
+            'base_height': r_base_height,
+            'nominal_state': r_nominal_state,
+            'lin_vel_z': data.root_lin_vel_b[:, 2].square(),
+            'ang_vel_xy': data.root_ang_vel_b[:, :2].square().sum(dim=1),
+            # 机体系重力 gx 对应 pitch，gy 对应 roll；只加重横滚分量，保留原 pitch 权重。
+            # multiplier=1 恢复原平方和；不把欧拉角直接当作重力投影。
+            'orientation': (data.projected_gravity_b[:, 0].square()
+                            + settings.orientation_roll_multiplier * data.projected_gravity_b[:, 1].square()),
+            'dof_vel': motor_vel[:, leg_columns].square().sum(dim=1),
+            'dof_acc': motor_acc.square().sum(dim=1),
+            'torques': motor_torque.square().sum(dim=1),
+            'action_rate': (self._actions - previous).square().sum(dim=1),
+            # 复旦 action_smooth 仅评价四个腿电机，action_rate 则评价全部六个电机。
+            'action_smooth': second_difference[:, leg_columns].square().sum(dim=1),
+            'collision': (contact_forces.norm(dim=-1) > self.cfg.collision_force_threshold).float().sum(dim=1),
+            'dof_pos_limits': out_of_limits,
         }
-        rewards["standing_leg_angle"] = r_standing_leg_angle * self.cfg.rewards.standing_leg_angle * self.step_dt
-        rewards["standing_wheel_tracking"] = r_standing_wheel_tracking * self.cfg.rewards.standing_wheel_tracking * self.step_dt
-        if (
-            not self._tracking_diagnostics or self.common_step_counter % 100 == 0
-        ):
-            # 记录实际应用命令与速度；诊断统计不参与动作执行或奖励求和。
-            diagnostics={}
-            opposite = (self._commands[:, 0] * heading_velocity[:, 0] < 0) & (heading_velocity[:, 0].abs() > .05)
-            for name,mask in (
-                ('standing',standing & (self._commands[:,1].abs()<.01)),
-                ('forward',self._commands[:,0]>.05),
-                ('reverse',self._commands[:,0]<-.05),
-                ('spin',standing & (self._commands[:,1].abs()>.05)),
-            ):
-                count=mask.sum().clamp_min(1)
-                diagnostics[f'Tracking/{name}_fraction']=mask.float().mean().item()
-                for label,value in (
-                    ('command_m_s',self._commands[:,0]),
-                    ('speed_m_s',heading_velocity[:,0]),
-                    ('speed_mae_m_s',(self._commands[:,0]-heading_velocity[:,0]).abs()),
-                    ('yaw_mae_rad_s',(self._commands[:,1]-root_ang_vel_b[:,2]).abs()),
-                ):
-                    diagnostics[f'Tracking/{name}_{label}']=((value*mask).sum()/count).item()
-                diagnostics[f'Tracking/{name}_opposite_direction_fraction'] = ((opposite * mask).sum() / count).item()
-            diagnostics['Tracking/wheel_reference_delta_rms_rad_s']=torch.sqrt(
-                (self._actions[:,(2,5)]-self._last_actions[:,(2,5),0]).square().mean()
-            ).item()*self.cfg.action_scale_vel
-            diagnostics['Tracking/wheel_reference_second_difference_rms_rad_s'] = torch.sqrt(
-                (self._actions[:, (2, 5)] - 2 * self._last_actions[:, (2, 5), 0]
-                 + self._last_actions[:, (2, 5), 1]).square().mean()
-            ).item() * self.cfg.action_scale_vel
-            for key in ('lin_vel_error_sq','yaw_rate_error_sq','standing_wheel_tracking','action_rate','action_smooth','orientation'):
-                bound=penalty_bounds[key]
-                diagnostics[f'Reward_Clipping/{key}']=(rewards[key]<=-bound).float().mean().item()
-            self._tracking_diagnostics = diagnostics
-        rewards = {
-            key: torch.nan_to_num(
-                torch.clamp(
-                    value,
-                    min=-penalty_bounds.get(key, reward_bound),
-                    max=reward_bound,
-                ),
-                nan=0.0,
-                posinf=0.0,
-                neginf=0.0,
-            )
-            for key, value in rewards.items()
-        }
-        # LAB 先计算 reset_terminated；不安全终止只扣一次，超时不扣此项。
-        rewards["termination"] = self.reset_terminated.float() * self.cfg.rewards.termination
-        reward = torch.sum(torch.stack(list(rewards.values())), dim=0)
-        if getattr(self.cfg.rewards, 'tracking_goal_violation', 0.) != 0.:
-            cost = tracking_goal_violation_penalty(
-                self._commands[:, :3], heading_velocity[:, 0], root_ang_vel_b[:, 2],
-                self._robot.data.root_pos_w[:, 2], proj_gravity,
-                self._L0, self._l0_ref_applied, self._theta0, self._theta0_ref_applied,
-                wheel_velocity, wheel_reference, self._tracking_goal_criteria,
-            )
-            term = cost * self.cfg.rewards.tracking_goal_violation * self.step_dt
-            term = torch.nan_to_num(term.clamp(min=-self.cfg.rewards.tracking_goal_penalty_clip * self.step_dt),
-                                    nan=0., posinf=0., neginf=0.)
-            rewards['tracking_goal_violation'] = term
-            reward = reward + term
-        if getattr(self.cfg.rewards, 'tracking_goal_component_violation', 0.) != 0.:
-            cost = tracking_goal_component_violation_penalty(
-                self._commands[:, :3], heading_velocity[:, 0], root_ang_vel_b[:, 2],
-                self._robot.data.root_pos_w[:, 2], proj_gravity,
-                self._L0, self._l0_ref_applied, self._theta0, self._theta0_ref_applied,
-                wheel_velocity, wheel_reference, self._tracking_goal_criteria,
-            )
-            term = cost * self.cfg.rewards.tracking_goal_component_violation * self.step_dt
-            term = torch.nan_to_num(term.clamp(
-                min=-self.cfg.rewards.tracking_goal_component_penalty_clip * self.step_dt),
-                nan=0., posinf=0., neginf=0.)
-            rewards['tracking_goal_component_violation'] = term
-            reward = reward + term
-        self._last_reward_terms = {
-            key: value.detach() for key, value in rewards.items()
-        }
-        for key, value in rewards.items():
-            self._episode_sums[key] += value
+        if settings.zero_yaw_bias_penalty > 0.:
+            zero_yaw = yaw_command.abs() < 1.e-4
+            bias_rate = self._zero_yaw_bias_rate.lerp(data.root_ang_vel_b[:, 2], self._zero_yaw_bias_alpha)
+            self._zero_yaw_bias_rate.copy_(torch.where(zero_yaw, bias_rate, 0.))
+            # 0.02 rad/s 对应约 1.15°/s 的持续偏航。滤波削弱来回摆动的瞬时分量。
+            signals['zero_yaw_bias_penalty'] = torch.expm1(-self._zero_yaw_bias_rate.square() / .02**2)
+        if settings.steady_yaw_bias_penalty > 0.:
+            unchanged = (self._commands - self._previous_steady_yaw_commands).abs() < 1.e-4
+            same_command = unchanged[:, 1]
+            if settings.steady_yaw_bias_straight_only:
+                same_command = unchanged.all(dim=1) & (yaw_command.abs() < 1.e-4)
+            self._previous_steady_yaw_commands.copy_(self._commands)
+            self._steady_yaw_steps.add_(1).mul_(same_command)
+            steady = self._steady_yaw_steps >= self._steady_yaw_required_steps
+            bias_rate = self._steady_yaw_bias_rate.lerp(yaw_rate_error, self._steady_yaw_bias_alpha)
+            self._steady_yaw_bias_rate.copy_(torch.where(steady, bias_rate, 0.))
+            # 偏差先按符号滤波，再计算有界代价。偏差为 0.03 rad/s 时扣一半权重。
+            squared_bias = self._steady_yaw_bias_rate.square()
+            signals['steady_yaw_bias_penalty'] = -squared_bias / (.03**2 + squared_bias)
+        # 复旦的求和顺序：逐项乘权重和控制周期，逐项裁剪，累计到总奖励。
+        bound = settings.clip_single_reward * self.step_dt
+        reward = torch.zeros_like(height_error)
+        self._last_reward_terms = {}
+        for name, signal in signals.items():
+            scale = getattr(settings, REWARD_SCALE_FIELDS.get(name, name))
+            if scale == 0.:
+                continue
+            term = signal * scale * self.step_dt
+            # 姿态与左右摆角差可分别解除封顶，使更大的失稳偏差继续增加代价。
+            # 不提高速度／偏航得分上限，也不把姿态代价乘上高度门控。
+            unclipped_height = name == 'base_height' and settings.base_height_large_error_coef > 0.
+            unclipped_orientation = name == 'orientation' and not settings.clip_orientation_reward
+            # 新高度代价不能再被逐项clip截成常数；速度和偏航的正奖励上限保持不变。
+            unclipped_nominal = name == 'nominal_state' and not settings.clip_nominal_state_reward
+            if not (unclipped_height or unclipped_orientation or unclipped_nominal):
+                term = term.clamp(-bound, bound)
+            term = torch.nan_to_num(term, nan=0., posinf=0., neginf=0.)
+            # 在逐项裁剪之后衰减，避免较大的正权重被裁剪为满分而绕过高度约束。
+            # enhance 本身是负项；连同姿态、力矩等代价均保持原值。
+            if motion_height_gate is not None and name in ('track_lin_vel', 'track_ang_vel'):
+                term = torch.where(term > 0., term * motion_height_gate, term)
+            self._last_reward_terms[name] = term.detach().clone()
+            self._episode_sums[name] += term
+            reward += term
+        # DirectRLEnv先计算dones，再计算reward，最后才reset。
+        # 每次真实失稳只扣一次；普通超时不扣，失稳与超时同帧仍扣。
+        # 这是事件代价，不乘dt、不经过连续奖励的逐项裁剪，避免被缩成0.01。
+        if settings.termination < 0.:
+            term = self.reset_terminated.to(dtype=reward.dtype) * settings.termination
+            self._last_reward_terms['termination'] = term.detach().clone()
+            self._episode_sums['termination'] += term
+            reward += term
         return reward
 
     # ---- 终止与配置检查 ----
@@ -926,7 +901,9 @@ class WheelLeggedVMCFlatEnv(DirectRLEnv):
             self._roll_fail_buf, body_roll > self.cfg.max_body_roll,
             self.cfg.body_roll_terminal_time_s, inclusive=True,
         )
-        # Only wheels may maintain ground contact. Brief impacts are tolerated.
+        # 这里检测腿部净接触力，包含腿触地和内部限位块接触，不能把此终止统称为跌倒。
+        # 来源可用 evaluate_mine_policy.py --diagnose_contacts 的过滤接触力区分。
+        # 暂保留原持续接触保护，来源诊断与均值／探索修正不改变这一终止条件。
         leg_contact = torch.norm(contact_forces[:, self._leg_contact_ids, :], dim=-1).gt(
             self.cfg.leg_contact_force_threshold,
         ).any(dim=1)
@@ -972,8 +949,47 @@ class WheelLeggedVMCFlatEnv(DirectRLEnv):
 
     def _validate_configuration(self):
         """Fail early when coupled command/action settings become inconsistent."""
+        if self.cfg.rewards.profile != 'fudan_flat_simple_v1':
+            raise ValueError('The environment now has one Fudan reward implementation; legacy reward profiles are retired')
+        if not isinstance(self.cfg.rewards.motion_height_gate, bool):
+            raise ValueError('Motion height gate must be a boolean')
+        if not isinstance(self.cfg.rewards.clip_orientation_reward, bool):
+            raise ValueError('Orientation reward clipping must be a boolean')
+        roll_multiplier = self.cfg.rewards.orientation_roll_multiplier
+        if not math.isfinite(roll_multiplier) or roll_multiplier <= 0.:
+            raise ValueError('Orientation roll multiplier must be finite and positive')
+        gate_floor = self.cfg.rewards.motion_height_gate_floor
+        if not math.isfinite(gate_floor) or not 0. < gate_floor <= 1.:
+            raise ValueError('Motion height gate floor must be finite and in (0, 1]')
+        gate_sigma = self.cfg.rewards.motion_height_gate_sigma
+        if not math.isfinite(gate_sigma) or gate_sigma < 0.:
+            raise ValueError('Motion height gate sigma must be finite and nonnegative (0 inherits height sigma)')
+        for name in ('base_height_precision_penalty', 'standing_speed_precision_penalty', 'zero_yaw_bias_penalty',
+                     'steady_yaw_bias_penalty', 'base_height_large_error_coef'):
+            value = getattr(self.cfg.rewards, name)
+            if not math.isfinite(value) or value < 0.:
+                raise ValueError(f'{name} must be finite and nonnegative.')
+        height_scale = self.cfg.rewards.base_height_large_error_scale_m
+        if not math.isfinite(height_scale) or height_scale <= 0.:
+            raise ValueError('Height large-error scale must be finite and positive')
+        if self.cfg.rewards.base_height_large_error_coef > 0. and self.cfg.rewards.base_height <= 0.:
+            raise ValueError('Height large-error cost requires a positive base_height weight')
+        if self.cfg.leg_control_mode != DIRECT_JOINT_POSITION_MODE:
+            raise ValueError('The simple Fudan profile requires direct joint-position PD')
+        if self.cfg.leg_joint_gravity_feedforward or self.cfg.feedforward_force != 0.:
+            raise ValueError('The simple Fudan profile uses pure PD without gravity feedforward')
+        if any(getattr(self.cfg.rewards, name) != 0. for name in (
+            'joint_target_leg_length_error_sq', 'base_height_error_sq', 'base_height_precision',
+            'leg_length_action_saturation', 'leg_length_action_difference', 'leg_length_target_underreach',
+            'tracking_goal_violation', 'tracking_goal_component_violation',
+        )):
+            raise ValueError('The simple Fudan profile does not use target-leg-length or extra tracking costs')
+        if not 0. < self.cfg.rewards.soft_dof_pos_limit <= 1.:
+            raise ValueError('Soft joint position limit fraction must be in (0, 1]')
         if self._action_dim != 6:
             raise ValueError(f"WheelLeggedVMC expects 6 actions, got {self._action_dim}.")
+        if self.cfg.state_space not in (0, 141):
+            raise ValueError('Critic state space must be legacy symmetric 0 or privileged 141')
         if self.cfg.leg_control_mode not in LEG_CONTROL_MODES:
             raise ValueError('Unknown leg control mode')
         if self.cfg.leg_control_mode == DIRECT_JOINT_POSITION_MODE:
@@ -981,31 +997,12 @@ class WheelLeggedVMCFlatEnv(DirectRLEnv):
                 raise ValueError('Implicit leg references require the CAD five-bar and positive joint stiffness')
             validate_joint_position_map(
                 self.cfg.leg_joint_position_offset, self.cfg.leg_joint_position_scale,
-                self.cfg.leg_joint_target_limit_margin,
+                self.cfg.leg_joint_target_limit_margin, self.cfg.leg_joint_action_clip,
             )
-            if not 0 < self.cfg.rewards.joint_position_action_soft_limit <= 1:
-                raise ValueError('Joint action soft limit must be in (0, 1]')
         if not 0.0 <= self.cfg.reset_velocity_initial <= self.cfg.reset_velocity_final:
             raise ValueError("Reset velocity magnitudes must satisfy 0 <= initial <= final.")
-        if self.cfg.rewards.termination > 0.0:
-            raise ValueError("Unsafe termination must not receive a positive reward.")
-        if (not math.isfinite(self.cfg.rewards.base_height_relative_deadband)
-                or not 0 <= self.cfg.rewards.base_height_relative_deadband < .1):
-            raise ValueError('Height reward deadband must be smaller than ten percent')
-        wheel_scale = self.cfg.rewards.wheel_action_saturation
-        wheel_cap = self.cfg.rewards.wheel_action_saturation_penalty_clip
-        if not math.isfinite(wheel_scale) or wheel_scale > 0:
-            raise ValueError('Wheel action saturation reward must be finite and nonpositive')
-        if not math.isfinite(wheel_cap) or wheel_cap <= 0 or wheel_cap < 17.*abs(wheel_scale):
-            raise ValueError('Wheel action saturation cap must retain feedback throughout the bounded raw-action range')
-        validate_joint_target_length_reward(self.cfg.leg_control_mode, self.cfg.rewards.joint_target_leg_length_error_sq)
-        validate_task_quality_gate(self.cfg.rewards.tracking_task_quality_gate_floor, self.cfg.rewards.tracking_goal_component_violation or self.cfg.rewards.tracking_goal_violation)
-        validate_tracking_goal_reward_config(self.cfg.rewards, self.cfg.leg_control_mode)
-        if not math.isfinite(self.cfg.rewards.action_smooth_wheel_multiplier) or self.cfg.rewards.action_smooth_wheel_multiplier < 0:
-            raise ValueError("Wheel smoothness multiplier must be finite and nonnegative.")
-        if not math.isfinite(self.cfg.rewards.action_smooth_penalty_clip) or self.cfg.rewards.action_smooth_penalty_clip <= 0:
-            raise ValueError("Action smoothness cap must be finite and positive.")
-
+        if not math.isfinite(self.cfg.rewards.termination) or self.cfg.rewards.termination > 0.0:
+            raise ValueError("Termination event penalty must be finite and nonpositive.")
         standing_fraction = float(self.cfg.commands.standing_env_fraction)
         yaw_low, yaw_high = self.cfg.commands.ranges_ang_vel_yaw
         fixed_speed = self.cfg.commands.ranges_lin_vel_x[0] == self.cfg.commands.ranges_lin_vel_x[1]
@@ -1034,7 +1031,19 @@ class WheelLeggedVMCFlatEnv(DirectRLEnv):
                 "standing_env_fraction must satisfy 0 <= value < 1, "
                 f"got {standing_fraction}."
             )
-        if not fixed_speed and not self.cfg.commands.grouped_training:
+        spin_fraction = self.cfg.commands.fixed_spin_env_fraction
+        if not 0. <= spin_fraction < 1. or standing_fraction + spin_fraction >= 1.:
+            raise ValueError('Fixed standing and spin fractions must leave some mixed environments')
+        if spin_fraction and not (self.cfg.commands.grouped_training and self.cfg.commands.fixed_standing_groups):
+            raise ValueError('Fixed spin environments require fixed grouped training')
+        if not 0. <= self.cfg.commands.mixed_stop_fraction <= 1.:
+            raise ValueError('mixed_stop_fraction must be within [0, 1]')
+        spin_height = self.cfg.commands.fixed_spin_height
+        if spin_height is not None and not (
+                math.isfinite(spin_height) and self.cfg.commands.ranges_height[0] <= spin_height <= self.cfg.commands.ranges_height[1]):
+            raise ValueError('fixed_spin_height must lie within the configured height range')
+        if (not fixed_speed and not self.cfg.commands.grouped_training
+                and type(self)._resample_commands_for is WheelLeggedVMCFlatEnv._resample_commands_for):
             raise ValueError("Random training requires grouped_training=True; the non-grouped sampler is retired.")
         if self.cfg.commands.reverse_ramp_steps <= 0:
             raise ValueError("reverse_ramp_steps must be greater than zero.")
@@ -1114,18 +1123,8 @@ class WheelLeggedVMCFlatEnv(DirectRLEnv):
                 f"reachable={max_wheel_speed:.3f} m/s."
             )
 
-        for name in (
-            'base_height_sigma', 'nominal_state_penalty_clip', 'orientation_penalty_clip',
-            'tracking_sigma', 'tracking_sigma_enhance', 'tracking_sigma_precise',
-            'orientation_roll_multiplier',
-        ):
-            value = getattr(self.cfg.rewards, name)
-            if value <= 0.0:
-                raise ValueError(f'{name} must be greater than zero, got {value}.')
-        for name in (
-            'lin_vel_penalty_clip', 'yaw_rate_penalty_clip',
-            'standing_wheel_penalty_clip', 'action_rate_penalty_clip',
-        ):
+        for name in ('base_height_sigma', 'base_height_precision_sigma', 'standing_speed_precision_sigma',
+                     'tracking_sigma', 'tracking_sigma_ang', 'clip_single_reward'):
             value = getattr(self.cfg.rewards, name)
             if not math.isfinite(value) or value <= 0.0:
                 raise ValueError(f'{name} must be finite and positive.')
@@ -1183,6 +1182,12 @@ class WheelLeggedVMCFlatEnv(DirectRLEnv):
         self._raw_actions[env_ids] = 0.0
         self._actions[env_ids] = 0.0
         self._last_actions[env_ids] = 0.0
+        if self._zero_yaw_bias_rate is not None:
+            self._zero_yaw_bias_rate[env_ids] = 0.
+        if self._steady_yaw_bias_rate is not None:
+            self._steady_yaw_bias_rate[env_ids] = 0.
+            self._previous_steady_yaw_commands[env_ids] = 0.
+            self._steady_yaw_steps[env_ids] = 0
         self._joint_position_ref_applied[env_ids] = 0.0
         self._l0_ref_applied[env_ids] = 0.0
         self._theta0_ref_applied[env_ids] = 0.0

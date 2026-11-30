@@ -16,7 +16,7 @@ def restore_saved_actuation(config, saved_config):
     fields = (
         'leg_control_mode', 'wheel_control_mode', 'wheel_damping',
         'leg_joint_stiffness', 'leg_joint_damping', 'leg_joint_position_offset',
-        'leg_joint_position_scale', 'leg_joint_target_limit_margin',
+        'leg_joint_position_scale', 'leg_joint_action_clip', 'leg_joint_target_limit_margin',
         'leg_joint_gravity_feedforward', 'leg_effort_limit', 'wheel_effort_limit',
         'feedforward_force', 'feedforward_mode', 'feedforward_angle_bias',
         'feedforward_force_limit', 'kp_theta', 'kd_theta', 'kp_l0', 'kd_l0',
@@ -24,6 +24,10 @@ def restore_saved_actuation(config, saved_config):
     for name in fields:
         if name in saved_config:
             setattr(config, name, deepcopy(saved_config[name]))
+    # Old checkpoints explicitly retain their historical radial feedforward.
+    config.leg_joint_gravity_compensation=saved_config.get('leg_joint_gravity_compensation','legacy_radial_v1')
+    config.leg_joint_gravity_model_path=saved_config.get('leg_joint_gravity_model_path','')
+    config.leg_joint_gravity_model_sha256=saved_config.get('leg_joint_gravity_model_sha256','')
     if config.wheel_control_mode == 'implicit_velocity':
         config.robot.actuators['wheels'].damping = config.wheel_damping
 

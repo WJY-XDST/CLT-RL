@@ -1,6 +1,25 @@
 """Keep CAD stop filtering outside the subtree replicated by PhysX."""
 
 
+def disable_limit_block_collisions(stage, robot_path):
+    from pxr import UsdPhysics
+
+    group_prim = stage.GetPrimAtPath(robot_path + "/collision_filters/stops")
+    if not group_prim or not group_prim.IsA(UsdPhysics.CollisionGroup):
+        raise ValueError(f"Limit-block collision group is absent under {robot_path}")
+    group = UsdPhysics.CollisionGroup(group_prim)
+    paths = [str(path) for path in group.GetCollidersCollectionAPI().GetIncludesRel().GetTargets()]
+    if len(paths) != 2 or any(not path.startswith(robot_path + "/") for path in paths):
+        raise ValueError(f"Expected two limit-block colliders under {robot_path}, got {paths}")
+    for path in paths:
+        prim = stage.GetPrimAtPath(path)
+        if not prim or not prim.HasAPI(UsdPhysics.CollisionAPI):
+            raise ValueError(f"Limit-block collider is absent at {path}")
+        if not UsdPhysics.CollisionAPI(prim).CreateCollisionEnabledAttr().Set(False):
+            raise RuntimeError(f"Cannot disable collision on {path}")
+    return [path.removeprefix(robot_path) for path in paths]
+
+
 def relocate_collision_groups(stage, env_paths):
     from pxr import Sdf, UsdPhysics
 

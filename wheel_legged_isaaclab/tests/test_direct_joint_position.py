@@ -106,8 +106,10 @@ class TestDirectJointPosition(unittest.TestCase):
             self.assertNotIn(disallowed, text)
         self.assertIn('set_joint_position_target', text)
         self.assertIn('torch.zeros_like(self._actions)', text)
-        self.assertIn('self._get_gravity_feedforward()', text)
-        self.assertIn('torch.zeros_like(self._theta0)', text)
+        self.assertIn('self._get_direct_joint_gravity_effort()', text)
+        gravity = next(n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef)
+                       and n.name == '_get_direct_joint_gravity_effort')
+        self.assertIn('torch.zeros_like(self._theta0)', ast.unparse(gravity))
 
     def test_feedforward_is_effort_only_not_an_angle_offset(self):
         tree = environment_tree()
@@ -117,6 +119,8 @@ class TestDirectJointPosition(unittest.TestCase):
         exec(compile(ast.Module(body=[method], type_ignores=[]), str(ENV), 'exec'), scope)
         wheel_method = next(n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name == '_wheel_effort_from_reference')
         exec(compile(ast.Module(body=[wheel_method], type_ignores=[]), str(ENV), 'exec'), scope)
+        gravity_method = next(n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name == '_get_direct_joint_gravity_effort')
+        exec(compile(ast.Module(body=[gravity_method], type_ignores=[]), str(ENV), 'exec'), scope)
         n = 2
         position = torch.tensor(OFFSET).expand(n, 4).clone()
         length, angle, jac, _ = five_bar_state(position[:, ::2], position[:, 1::2], **MAPPED_FIVE_BAR)
@@ -126,16 +130,18 @@ class TestDirectJointPosition(unittest.TestCase):
                                 set_joint_velocity_target=lambda x, **k: None,
                                 set_joint_effort_target=lambda x, **k: saved.update(effort=x.clone()))
         cfg = SimpleNamespace(leg_joint_position_offset=OFFSET, leg_joint_position_scale=SCALE,
-                              leg_joint_target_limit_margin=.01, leg_joint_gravity_feedforward=True,
+                              leg_joint_target_limit_margin=.01, leg_joint_action_clip=1., leg_joint_gravity_feedforward=True,
                               leg_effort_limit=35.574, action_scale_vel=15., wheel_control_mode='implicit_velocity',
                               five_bar_geometry=MAPPED_FIVE_BAR)
         force = torch.full_like(length, 60.5277)
         dummy = SimpleNamespace(cfg=cfg, _robot=robot, _raw_actions=torch.zeros(n, 6), _actions=torch.zeros(n, 6),
                                 _leg_joint_ids=[0, 1, 2, 3], _wheel_joint_ids=[4, 5], _torque_joint_ids=list(range(6)),
                                 _torque_limits=torch.full((n, 6), cfg.leg_effort_limit), _five_bar_jacobian=jac,
-                                _theta0=angle, _leg_gravity_effort_applied=torch.zeros(n, 4),
+                                _theta0=angle, _L0=length, _distributed_joint_gravity=None,
+                                _leg_gravity_effort_applied=torch.zeros(n, 4),
                                 _get_gravity_feedforward=lambda: force)
         dummy._wheel_effort_from_reference = MethodType(scope['_wheel_effort_from_reference'], dummy)
+        dummy._get_direct_joint_gravity_effort = MethodType(scope['_get_direct_joint_gravity_effort'], dummy)
         scope['_apply_direct_joint_position_action'](dummy)
         a, b = five_bar_torques(jac, force, torch.zeros_like(angle))
         expected = torch.stack((a[:, 0], b[:, 0], a[:, 1], b[:, 1]), dim=-1)
@@ -143,6 +149,7 @@ class TestDirectJointPosition(unittest.TestCase):
         torch.testing.assert_close(saved['effort'][:, LEG_ACTION_COLUMNS], expected)
         self.assertGreater(expected.abs().max().item(), .1)
         cfg.leg_joint_gravity_feedforward = False
+        dummy._get_direct_joint_gravity_effort = MethodType(scope['_get_direct_joint_gravity_effort'], dummy)
         scope['_apply_direct_joint_position_action'](dummy)
         torch.testing.assert_close(saved['position'], position)
         self.assertEqual(saved['effort'].abs().max().item(), 0.)

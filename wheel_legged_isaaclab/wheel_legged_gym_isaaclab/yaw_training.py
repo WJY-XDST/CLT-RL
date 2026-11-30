@@ -6,6 +6,39 @@ import torch
 TASK_NAMES = ("standing", "spin", "forward", "reverse", "forward_turn", "reverse_turn")
 
 
+def apply_high_turn_reversal_practice(env_ids, speed, yaw, height, config, *, num_envs,
+                                     standing_count, spin_count, phase, high_height,
+                                     progress=1., reverse_progress=1., yaw_progress=1.):
+    """固定混合组中的少量全局ID练习高位换向，不读取状态或失稳结果。"""
+    import math
+    fraction = config.high_turn_reversal_fraction
+    hold = config.high_turn_reversal_hold_phases
+    if isinstance(fraction, bool) or not isinstance(fraction, (int, float)) or not math.isfinite(fraction) or not 0. <= fraction <= .2:
+        raise ValueError('High-turn practice fraction must be within [0, 0.2]')
+    if type(hold) is not int or hold < 1:
+        raise ValueError('High-turn practice hold phases must be a positive integer')
+    count = int(num_envs * fraction)
+    first = standing_count + spin_count
+    if first + count > num_envs:
+        raise ValueError('High-turn practice must fit inside the mixed group')
+    selected = (env_ids >= first) & (env_ids < first + count)
+    if not selected.any():
+        return speed, yaw, height
+    forward = (phase // hold) % 2 == 0
+    progress = min(max(float(progress), 0.), 1.)
+    reverse_progress = min(max(float(reverse_progress), 0.), 1.)
+    yaw_progress = min(progress, min(max(float(yaw_progress), 0.), 1.))
+    # 半数左转、半数右转；换向时同时反转yaw，覆盖原失稳工况及其镜像。
+    positive_yaw = ((env_ids - first) % 2 == 0) == forward
+    turn = torch.where(positive_yaw, torch.full_like(yaw, config.ranges_ang_vel_yaw[1]),
+                       torch.full_like(yaw, config.ranges_ang_vel_yaw[0])) * yaw_progress
+    target_speed = (config.ranges_lin_vel_x[1] * progress if forward
+                    else config.ranges_reverse_lin_vel_x[0] * reverse_progress)
+    return (torch.where(selected, torch.full_like(speed, target_speed), speed),
+            torch.where(selected, turn, yaw),
+            torch.where(selected, torch.full_like(height, high_height), height))
+
+
 def curriculum_replay_cases(height, config, progress):
     """Diagnostic targets, not a change to the training sample distribution.
 
@@ -28,13 +61,24 @@ def curriculum_replay_cases(height, config, progress):
             ('height_high', 0., 0., height + (height_high - height) * progress)]
 
 
-def grouped_task_ids(env_ids, phase=0, dedicated_standing_count=None):
+def grouped_task_ids(env_ids, phase=0, dedicated_standing_count=None, *, dedicated_spin_count=None):
     """Keep dedicated global IDs standing and rotate only the remaining motion roles.
 
     None preserves the historical six-role rotation. A nonnegative count reserves
     IDs [0, count) for standing; the other IDs rotate through five motion roles.
     Passing global rather than batch-relative IDs also preserves partial resets.
     """
+    if dedicated_spin_count is not None:
+        if (dedicated_standing_count is None or type(dedicated_spin_count) is not int
+                or dedicated_spin_count < 0):
+            raise ValueError("A dedicated spin group requires fixed standing IDs and a nonnegative count")
+        if type(dedicated_standing_count) is not int or dedicated_standing_count < 0:
+            raise ValueError("Dedicated standing count must be a nonnegative integer")
+        # 固定的静止组、纯偏航组不随 phase 或局部 reset 改变身份；其余四种任务轮换。
+        mixed_start = dedicated_standing_count + dedicated_spin_count
+        mixed_groups = 2 + (env_ids - mixed_start + phase) % 4
+        return torch.where(env_ids < dedicated_standing_count, 0,
+                           torch.where(env_ids < mixed_start, 1, mixed_groups))
     if dedicated_standing_count is None:
         return (env_ids + phase) % len(TASK_NAMES)
     if (isinstance(dedicated_standing_count, bool)
@@ -46,9 +90,10 @@ def grouped_task_ids(env_ids, phase=0, dedicated_standing_count=None):
 
 
 def sample_grouped_motion(env_ids, config, progress, reverse_progress, yaw_progress, phase=0,
-                          *, dedicated_standing_count=None):
+                          *, dedicated_standing_count=None, dedicated_spin_count=None):
     """Sample assigned task roles using one shared policy and height curriculum."""
-    groups = grouped_task_ids(env_ids, phase, dedicated_standing_count)
+    groups = grouped_task_ids(env_ids, phase, dedicated_standing_count,
+                              dedicated_spin_count=dedicated_spin_count)
     count, device = env_ids.numel(), env_ids.device
     progress = min(max(float(progress), 0.), 1.)
     reverse_progress = min(max(float(reverse_progress), 0.), 1.)
@@ -82,6 +127,12 @@ def sample_grouped_motion(env_ids, config, progress, reverse_progress, yaw_progr
                            high=config.ranges_ang_vel_yaw[1], fraction=1., minimum=config.yaw_min_abs_rate,
                            boundary_fraction=config.yaw_boundary_fraction, progress=min(progress, yaw_progress))
     yaw = torch.where((groups == 1) | (groups == 4) | (groups == 5), yaw, 0.)
+    # 混合组也需经历完整停车命令。默认关闭，保持旧任务的抽样和 RNG 顺序不变。
+    stop_fraction = getattr(config, 'mixed_stop_fraction', 0.)
+    if stop_fraction > 0.:
+        stopping = (groups >= 2) & (torch.rand(count, device=device) < stop_fraction)
+        speed = torch.where(stopping, 0., speed)
+        yaw = torch.where(stopping, 0., yaw)
     return speed, yaw
 
 

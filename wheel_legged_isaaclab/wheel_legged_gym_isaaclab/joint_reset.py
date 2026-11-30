@@ -29,19 +29,19 @@ def _points(q_b, q_l, sign, geometry):
     return a, c, p
 
 
-def closed_chain_reset_pose(offset, geometry, wheel_radius=MODEL['wheel_radius'], hip_z=MODEL['hip_z']):
-    """Active targets plus passive four-bar/parallelogram coordinates, in rad.
+def closed_chain_pose(angles, geometry):
+    """Closed linkage coordinates for independent measured or reset leg angles.
 
     L1 follows A->P, L2 follows C->P. In the authored parallelogram L3
     remains parallel to B, while S remains parallel to L2. The articulation
     includes L3_S closures, not the external S joints. Both wheels start at 0.
     """
-    if len(offset) != 4 or not all(math.isfinite(v) for v in offset):
-        raise ValueError('Require four finite reset motor offsets')
+    if len(angles) != 4 or not all(math.isfinite(v) for v in angles):
+        raise ValueError('Require four finite motor angles')
     if geometry['branch'] != 1 or geometry['scale'] <= 0:
         raise ValueError('Require the imported closed-chain assembly branch')
-    result, heights, legs = {}, [], []
-    for prefix, sign, qb, ql in (('L', 1., *offset[:2]), ('R', -1., *offset[2:])):
+    result, legs = {}, []
+    for prefix, sign, qb, ql in (('L', 1., *angles[:2]), ('R', -1., *angles[2:])):
         a0, c0, p0 = _points(0., 0., sign, geometry)
         a, c, p = _points(qb, ql, sign, geometry)
         def direction_change(origin, old_origin):
@@ -53,11 +53,19 @@ def closed_chain_reset_pose(offset, geometry, wheel_radius=MODEL['wheel_radius']
             prefix+'L3_joint': qb-l2, prefix+'L3_'+prefix+'S_closure': l2-qb,
             prefix+'W_joint': 0.})
         wheel = tuple(geometry['scale']*v for v in p)
-        heights.append(wheel_radius-hip_z-wheel[0])
-        legs.append(dict(length_m=math.hypot(*wheel), angle_rad=math.atan2(-wheel[1], -wheel[0])))
+        legs.append(dict(length_m=math.hypot(*wheel), angle_rad=math.atan2(-wheel[1], -wheel[0]),
+                         wheel_x_m=wheel[1], wheel_z_m=wheel[0]))
+    return result, legs
+
+
+def closed_chain_reset_pose(offset, geometry, wheel_radius=MODEL['wheel_radius'], hip_z=MODEL['hip_z']):
+    """Closed-chain reset with both wheels at the same support height."""
+    result, legs = closed_chain_pose(offset, geometry)
+    heights = [wheel_radius-hip_z-leg['wheel_z_m'] for leg in legs]
     if abs(heights[0]-heights[1]) > 1.e-6:
         raise ValueError('A level reset needs matching left/right wheel support heights')
-    return dict(joint_positions=result, root_height_m=sum(heights)/2., legs=legs)
+    return dict(joint_positions=result, root_height_m=sum(heights)/2.,
+                legs=[dict(length_m=leg['length_m'], angle_rad=leg['angle_rad']) for leg in legs])
 
 
 def reset_profile(config):

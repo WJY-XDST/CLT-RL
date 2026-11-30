@@ -4,10 +4,11 @@ import math
 
 def validated_wheel_action_limit(value):
     if isinstance(value, bool) or not isinstance(value, (int, float)):
-        raise ValueError('wheel_action_limit must be a finite number in [1, 2]')
+        raise ValueError('wheel_action_limit must be a finite number in [1, 4.5]')
+    # 分级训练保持10rad/s的归一化尺度，最大4.5对应原已使用的45rad/s目标。
     value = float(value)
-    if not math.isfinite(value) or not 1. <= value <= 2.:
-        raise ValueError('wheel_action_limit must be a finite number in [1, 2]')
+    if not math.isfinite(value) or not 1. <= value <= 4.5:
+        raise ValueError('wheel_action_limit must be a finite number in [1, 4.5]')
     return value
 
 

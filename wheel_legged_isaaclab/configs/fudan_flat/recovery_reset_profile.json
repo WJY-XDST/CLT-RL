@@ -1,0 +1,5696 @@
+{
+  "recovery_families": [
+    "both_rear",
+    "left_rear",
+    "right_rear",
+    "rear_pitched",
+    "underbody",
+    "underbody_pitched",
+    "underbody_asymmetric"
+  ],
+  "usd_sha256": "5d392ec535ebfe0b6d5c0babbaa76f16622c6046bc359eca306597bc9dfeeb5e",
+  "nominal_mass_kg": 15.850000381469727,
+  "enforce_mechanical_stroke": true,
+  "max_settled_hinge_gap_mm": 0.5,
+  "max_initial_wheel_x_m": 0.2619837024,
+  "require_passive_grounded": false,
+  "reset_method": "Zero-drive settled rear states and measured zero-drive chassis-contact states, reloaded with zero velocities.",
+  "settled_states": {
+    "both_rear": {
+      "pose": "both_rear/10",
+      "position_m": [
+        -0.001972198486328125,
+        -0.000881195068359375,
+        0.13974784314632416
+      ],
+      "quaternion_wxyz": [
+        0.9999976754188538,
+        -3.212681463082845e-07,
+        1.1235835017942009e-06,
+        -0.0022090619895607233
+      ],
+      "joint_positions_rad": {
+        "LB_joint": 0.8815916180610657,
+        "LL_joint": 1.5566030740737915,
+        "RB_joint": -0.8807727098464966,
+        "RL_joint": -1.5580083131790161,
+        "LL1_joint": -0.563410758972168,
+        "RL1_joint": 0.5653735399246216,
+        "LL2_joint": 0.45185387134552,
+        "RL2_joint": -0.4534981846809387,
+        "LL3_joint": -0.5634450912475586,
+        "RL3_joint": 0.5653174519538879,
+        "LL3_LS_closure": 0.5634457468986511,
+        "RL3_RS_closure": -0.5652486681938171,
+        "LW_joint": -0.012322310358285904,
+        "RW_joint": 0.6690816283226013
+      },
+      "root_speed_m_s": 6.26094197286875e-06,
+      "root_angular_speed_rad_s": 0.00012676093319896609,
+      "max_joint_speed_rad_s": 0.04233875498175621,
+      "base_ground_normal_n": 130.53976440429688,
+      "leg_ground_normal_n_lr": [
+        0.0,
+        0.0
+      ],
+      "both_ground_contact_fraction": 0.0,
+      "wheel_ground_normal_n_lr": [
+        12.40552806854248,
+        12.453465461730957
+      ],
+      "chassis_and_running_gear_support_fraction": 1.0,
+      "both_ground_touched_during_fall": false,
+      "motor_effort_nm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "initial_external_hinge_gap_mm": [
+        0.007868772372603416,
+        0.004648015834391117,
+        0.0038176067173480988,
+        0.004264987073838711
+      ],
+      "final_window_peak_hinge_gap_mm": [
+        0.008570642210543156,
+        0.015378951095044613,
+        0.004285321105271578,
+        0.011602560989558697
+      ],
+      "final_window_peak_stop_force_n_lr": [
+        41.65913772583008,
+        50.13919448852539
+      ],
+      "wheel_x_body_m_lr": [
+        -0.338154673576355,
+        -0.3384363353252411
+      ],
+      "max_leg_motor_speed_rad_s": 0.006187237333506346,
+      "source_pose": "both_rear/10"
+    },
+    "both_rear/01": {
+      "pose": "both_rear/11",
+      "position_m": [
+        0.05208587646484375,
+        -0.0009326934814453125,
+        0.1397451013326645
+      ],
+      "quaternion_wxyz": [
+        1.0000001192092896,
+        -4.4431030232772173e-07,
+        6.642141556767456e-07,
+        -0.00012452872761059552
+      ],
+      "joint_positions_rad": {
+        "LB_joint": 0.8815157413482666,
+        "LL_joint": 1.5567011833190918,
+        "RB_joint": -0.8808097839355469,
+        "RL_joint": -1.5578728914260864,
+        "LL1_joint": -0.5635790228843689,
+        "RL1_joint": 0.5652078986167908,
+        "LL2_joint": 0.4519733488559723,
+        "RL2_joint": -0.45337721705436707,
+        "LL3_joint": -0.5636021494865417,
+        "RL3_joint": 0.5652297735214233,
+        "LL3_LS_closure": 0.5636666417121887,
+        "RL3_RS_closure": -0.565229594707489,
+        "LW_joint": -2.7747955322265625,
+        "RW_joint": 3.4465577602386475
+      },
+      "root_speed_m_s": 0.0001252861402463168,
+      "root_angular_speed_rad_s": 0.00025760373682715,
+      "max_joint_speed_rad_s": 0.23241455852985382,
+      "base_ground_normal_n": 130.97540283203125,
+      "leg_ground_normal_n_lr": [
+        0.0,
+        0.0
+      ],
+      "both_ground_contact_fraction": 0.0,
+      "wheel_ground_normal_n_lr": [
+        12.399575233459473,
+        12.368067741394043
+      ],
+      "chassis_and_running_gear_support_fraction": 1.0,
+      "both_ground_touched_during_fall": false,
+      "motor_effort_nm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "initial_external_hinge_gap_mm": [
+        0.00017881393432617188,
+        0.0007450580596923828,
+        0.0038157450035214424,
+        0.0019157121423631907
+      ],
+      "final_window_peak_hinge_gap_mm": [
+        0.0079182805493474,
+        0.011494273319840431,
+        0.007866966538131237,
+        0.011444877833127975
+      ],
+      "final_window_peak_stop_force_n_lr": [
+        32.71561813354492,
+        42.82487869262695
+      ],
+      "wheel_x_body_m_lr": [
+        -0.3381985127925873,
+        -0.3384366035461426
+      ],
+      "max_leg_motor_speed_rad_s": 0.05090996250510216,
+      "source_pose": "both_rear/11"
+    },
+    "both_rear/02": {
+      "pose": "both_rear/01",
+      "position_m": [
+        -0.000331878662109375,
+        -0.00020885467529296875,
+        0.1397482007741928
+      ],
+      "quaternion_wxyz": [
+        0.9999998211860657,
+        -1.6776418476638355e-07,
+        9.055133318724984e-07,
+        0.000614380172919482
+      ],
+      "joint_positions_rad": {
+        "LB_joint": 0.8815600275993347,
+        "LL_joint": 1.5567594766616821,
+        "RB_joint": -0.8807706832885742,
+        "RL_joint": -1.5580083131790161,
+        "LL1_joint": -0.5636171102523804,
+        "RL1_joint": 0.5653868913650513,
+        "LL2_joint": 0.45196768641471863,
+        "RL2_joint": -0.4534901976585388,
+        "LL3_joint": -0.5635350346565247,
+        "RL3_joint": 0.5653154850006104,
+        "LL3_LS_closure": 0.5635141730308533,
+        "RL3_RS_closure": -0.5652722120285034,
+        "LW_joint": -0.13153789937496185,
+        "RW_joint": 0.304371178150177
+      },
+      "root_speed_m_s": 3.860893048113212e-05,
+      "root_angular_speed_rad_s": 0.00014525011647492647,
+      "max_joint_speed_rad_s": 0.07816509157419205,
+      "base_ground_normal_n": 130.74798583984375,
+      "leg_ground_normal_n_lr": [
+        0.0,
+        0.0
+      ],
+      "both_ground_contact_fraction": 0.0,
+      "wheel_ground_normal_n_lr": [
+        12.409525871276855,
+        12.415888786315918
+      ],
+      "chassis_and_running_gear_support_fraction": 1.0,
+      "both_ground_touched_during_fall": false,
+      "motor_effort_nm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "initial_external_hinge_gap_mm": [
+        0.0038151629269123077,
+        0.004126518964767456,
+        0.0010037013562396169,
+        0.003821240272372961
+      ],
+      "final_window_peak_hinge_gap_mm": [
+        0.007711836602538824,
+        0.007693444844335318,
+        0.011444877833127975,
+        0.007631853688508272
+      ],
+      "final_window_peak_stop_force_n_lr": [
+        34.19095993041992,
+        39.01416778564453
+      ],
+      "wheel_x_body_m_lr": [
+        -0.3381817936897278,
+        -0.338437557220459
+      ],
+      "max_leg_motor_speed_rad_s": 0.0145324831828475,
+      "source_pose": "both_rear/01"
+    },
+    "both_rear/03": {
+      "pose": "both_rear/12",
+      "position_m": [
+        -0.00055694580078125,
+        -0.0002574920654296875,
+        0.13974715769290924
+      ],
+      "quaternion_wxyz": [
+        0.9999998211860657,
+        1.2616087019523547e-07,
+        8.770000476943096e-07,
+        -0.0006550425314344466
+      ],
+      "joint_positions_rad": {
+        "LB_joint": 0.8816142082214355,
+        "LL_joint": 1.556581735610962,
+        "RB_joint": -0.880811333656311,
+        "RL_joint": -1.5578376054763794,
+        "LL1_joint": -0.5633850693702698,
+        "RL1_joint": 0.5651700496673584,
+        "LL2_joint": 0.4518151581287384,
+        "RL2_joint": -0.4533521234989166,
+        "LL3_joint": -0.5634011030197144,
+        "RL3_joint": 0.5652099251747131,
+        "LL3_LS_closure": 0.5634182691574097,
+        "RL3_RS_closure": -0.5652194619178772,
+        "LW_joint": -0.02056705765426159,
+        "RW_joint": 0.32518112659454346
+      },
+      "root_speed_m_s": 5.854576011188328e-05,
+      "root_angular_speed_rad_s": 0.00011483475100249052,
+      "max_joint_speed_rad_s": 0.016860652714967728,
+      "base_ground_normal_n": 130.6387176513672,
+      "leg_ground_normal_n_lr": [
+        0.0,
+        0.0
+      ],
+      "both_ground_contact_fraction": 0.0,
+      "wheel_ground_normal_n_lr": [
+        12.444281578063965,
+        12.414825439453125
+      ],
+      "chassis_and_running_gear_support_fraction": 1.0,
+      "both_ground_touched_during_fall": false,
+      "motor_effort_nm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "initial_external_hinge_gap_mm": [
+        0.003826321102678776,
+        0.0019094429444521666,
+        0.002700730226933956,
+        1.4901161193847656e-05
+      ],
+      "final_window_peak_hinge_gap_mm": [
+        0.006040468346327543,
+        0.0043106358498334885,
+        0.003819612553343177,
+        0.002702373778447509
+      ],
+      "final_window_peak_stop_force_n_lr": [
+        34.03495407104492,
+        34.59896469116211
+      ],
+      "wheel_x_body_m_lr": [
+        -0.3381578326225281,
+        -0.33842912316322327
+      ],
+      "max_leg_motor_speed_rad_s": 0.010390911251306534,
+      "source_pose": "both_rear/12"
+    },
+    "both_rear/04": {
+      "pose": "both_rear/07",
+      "position_m": [
+        -0.0001678466796875,
+        2.288818359375e-05,
+        0.13974519073963165
+      ],
+      "quaternion_wxyz": [
+        1.0,
+        2.7014382908419066e-07,
+        4.083815383637557e-07,
+        6.321462933556177e-06
+      ],
+      "joint_positions_rad": {
+        "LB_joint": 0.8816127777099609,
+        "LL_joint": 1.5564695596694946,
+        "RB_joint": -0.8808009624481201,
+        "RL_joint": -1.5579475164413452,
+        "LL1_joint": -0.56326824426651,
+        "RL1_joint": 0.5653069615364075,
+        "LL2_joint": 0.45174306631088257,
+        "RL2_joint": -0.45342323184013367,
+        "LL3_joint": -0.5633795261383057,
+        "RL3_joint": 0.5652613639831543,
+        "LL3_LS_closure": 0.5634782910346985,
+        "RL3_RS_closure": -0.5652539134025574,
+        "LW_joint": -0.05618857219815254,
+        "RW_joint": 0.03220389783382416
+      },
+      "root_speed_m_s": 9.669776045484468e-05,
+      "root_angular_speed_rad_s": 0.0002483316056896001,
+      "max_joint_speed_rad_s": 0.13024745881557465,
+      "base_ground_normal_n": 130.66879272460938,
+      "leg_ground_normal_n_lr": [
+        0.0,
+        0.0
+      ],
+      "both_ground_contact_fraction": 0.0,
+      "wheel_ground_normal_n_lr": [
+        12.40333080291748,
+        12.407809257507324
+      ],
+      "chassis_and_running_gear_support_fraction": 1.0,
+      "both_ground_touched_during_fall": false,
+      "motor_effort_nm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "initial_external_hinge_gap_mm": [
+        5.9604644775390625e-05,
+        0.004128777887672186,
+        0.003818885888904333,
+        0.003819612553343177
+      ],
+      "final_window_peak_hinge_gap_mm": [
+        0.007642480544745922,
+        0.007631490007042885,
+        0.0076295253820717335,
+        0.007630573119968176
+      ],
+      "final_window_peak_stop_force_n_lr": [
+        36.022117614746094,
+        58.79501724243164
+      ],
+      "wheel_x_body_m_lr": [
+        -0.338162362575531,
+        -0.3384425640106201
+      ],
+      "max_leg_motor_speed_rad_s": 0.03711836412549019,
+      "source_pose": "both_rear/07"
+    },
+    "both_rear/05": {
+      "pose": "both_rear/16",
+      "position_m": [
+        -0.001251220703125,
+        -0.0006809234619140625,
+        0.13974502682685852
+      ],
+      "quaternion_wxyz": [
+        0.9999993443489075,
+        1.1002258304415591e-07,
+        6.354568427013874e-07,
+        -0.0012219803174957633
+      ],
+      "joint_positions_rad": {
+        "LB_joint": 0.8816068768501282,
+        "LL_joint": 1.5566673278808594,
+        "RB_joint": -0.8807981610298157,
+        "RL_joint": -1.5579354763031006,
+        "LL1_joint": -0.5634875297546387,
+        "RL1_joint": 0.565270721912384,
+        "LL2_joint": 0.45187172293663025,
+        "RL2_joint": -0.4534322917461395,
+        "LL3_joint": -0.5634423494338989,
+        "RL3_joint": 0.5652793645858765,
+        "LL3_LS_closure": 0.5634453892707825,
+        "RL3_RS_closure": -0.5652428269386292,
+        "LW_joint": -0.03953641280531883,
+        "RW_joint": 0.23905088007450104
+      },
+      "root_speed_m_s": 4.3271746108075604e-05,
+      "root_angular_speed_rad_s": 0.00022589630680158734,
+      "max_joint_speed_rad_s": 0.13439515233039856,
+      "base_ground_normal_n": 130.53530883789062,
+      "leg_ground_normal_n_lr": [
+        0.0,
+        0.0
+      ],
+      "both_ground_contact_fraction": 0.0,
+      "wheel_ground_normal_n_lr": [
+        12.439316749572754,
+        12.431297302246094
+      ],
+      "chassis_and_running_gear_support_fraction": 1.0,
+      "both_ground_touched_during_fall": false,
+      "motor_effort_nm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "initial_external_hinge_gap_mm": [
+        0.0039726621471345425,
+        0.00195903517305851,
+        0.0009610960260033607,
+        0.0001341104507446289
+      ],
+      "final_window_peak_hinge_gap_mm": [
+        0.0039815944619476795,
+        0.005723287351429462,
+        0.0058021992444992065,
+        0.0038241150323301554
+      ],
+      "final_window_peak_stop_force_n_lr": [
+        23.23998260498047,
+        27.667818069458008
+      ],
+      "wheel_x_body_m_lr": [
+        -0.33816465735435486,
+        -0.3384353220462799
+      ],
+      "max_leg_motor_speed_rad_s": 0.02372490055859089,
+      "source_pose": "both_rear/16"
+    },
+    "both_rear/06": {
+      "pose": "both_rear/06",
+      "position_m": [
+        -2.6702880859375e-05,
+        1.9073486328125e-06,
+        0.1397474706172943
+      ],
+      "quaternion_wxyz": [
+        1.0,
+        1.8239362020722183e-07,
+        6.851499847471132e-07,
+        -4.885226644546492e-06
+      ],
+      "joint_positions_rad": {
+        "LB_joint": 0.8816415667533875,
+        "LL_joint": 1.556680679321289,
+        "RB_joint": -0.8807358741760254,
+        "RL_joint": -1.5580220222473145,
+        "LL1_joint": -0.5634469389915466,
+        "RL1_joint": 0.5654321312904358,
+        "LL2_joint": 0.4518672823905945,
+        "RL2_joint": -0.4535250663757324,
+        "LL3_joint": -0.5634039044380188,
+        "RL3_joint": 0.5653769969940186,
+        "LL3_LS_closure": 0.5632959604263306,
+        "RL3_RS_closure": -0.5653793215751648,
+        "LW_joint": -0.02232373133301735,
+        "RW_joint": 0.01636447384953499
+      },
+      "root_speed_m_s": 0.00015080520824994892,
+      "root_angular_speed_rad_s": 0.0002514916704967618,
+      "max_joint_speed_rad_s": 0.1775810271501541,
+      "base_ground_normal_n": 130.2518310546875,
+      "leg_ground_normal_n_lr": [
+        0.0,
+        0.0
+      ],
+      "both_ground_contact_fraction": 0.0,
+      "wheel_ground_normal_n_lr": [
+        12.445205688476562,
+        12.492570877075195
+      ],
+      "chassis_and_running_gear_support_fraction": 1.0,
+      "both_ground_touched_during_fall": false,
+      "motor_effort_nm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "initial_external_hinge_gap_mm": [
+        0.0038481943774968386,
+        0.0038656953256577253,
+        0.0038154248613864183,
+        0.0001043081283569336
+      ],
+      "final_window_peak_hinge_gap_mm": [
+        0.011489326134324074,
+        0.011446574702858925,
+        0.007629758212715387,
+        0.003934386186301708
+      ],
+      "final_window_peak_stop_force_n_lr": [
+        29.09592628479004,
+        41.78041076660156
+      ],
+      "wheel_x_body_m_lr": [
+        -0.33814066648483276,
+        -0.33846065402030945
+      ],
+      "max_leg_motor_speed_rad_s": 0.03881365805864334,
+      "source_pose": "both_rear/06"
+    },
+    "both_rear/07": {
+      "pose": "both_rear/02",
+      "position_m": [
+        -0.00020599365234375,
+        -5.0067901611328125e-05,
+        0.13974864780902863
+      ],
+      "quaternion_wxyz": [
+        1.0,
+        -2.151231370817186e-07,
+        5.251906713965582e-07,
+        -2.1310726879164577e-05
+      ],
+      "joint_positions_rad": {
+        "LB_joint": 0.8816424012184143,
+        "LL_joint": 1.5565838813781738,
+        "RB_joint": -0.8807591199874878,
+        "RL_joint": -1.557930827140808,
+        "LL1_joint": -0.563374936580658,
+        "RL1_joint": 0.5652998089790344,
+        "LL2_joint": 0.45178866386413574,
+        "RL2_joint": -0.4534594416618347,
+        "LL3_joint": -0.563348114490509,
+        "RL3_joint": 0.5653257966041565,
+        "LL3_LS_closure": 0.5633351802825928,
+        "RL3_RS_closure": -0.5653159618377686,
+        "LW_joint": -0.04876910522580147,
+        "RW_joint": 0.07070226967334747
+      },
+      "root_speed_m_s": 0.00015357352094724774,
+      "root_angular_speed_rad_s": 0.00016492369468323886,
+      "max_joint_speed_rad_s": 0.08135789632797241,
+      "base_ground_normal_n": 130.83743286132812,
+      "leg_ground_normal_n_lr": [
+        0.0,
+        0.0
+      ],
+      "both_ground_contact_fraction": 0.0,
+      "wheel_ground_normal_n_lr": [
+        12.372567176818848,
+        12.438959121704102
+      ],
+      "chassis_and_running_gear_support_fraction": 1.0,
+      "both_ground_touched_during_fall": false,
+      "motor_effort_nm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "initial_external_hinge_gap_mm": [
+        0.0038811732083559036,
+        0.00035762786865234375,
+        0.0004915124736726284,
+        0.00048811256419867277
+      ],
+      "final_window_peak_hinge_gap_mm": [
+        0.007659138645976782,
+        0.0076303258538246155,
+        0.007629627361893654,
+        0.00764499232172966
+      ],
+      "final_window_peak_stop_force_n_lr": [
+        33.76856231689453,
+        23.33409881591797
+      ],
+      "wheel_x_body_m_lr": [
+        -0.3381481170654297,
+        -0.3384498953819275
+      ],
+      "max_leg_motor_speed_rad_s": 0.016478491947054863,
+      "source_pose": "both_rear/02"
+    },
+    "both_rear/08": {
+      "pose": "both_rear",
+      "position_m": [
+        -7.62939453125e-06,
+        1.9073486328125e-06,
+        0.13974657654762268
+      ],
+      "quaternion_wxyz": [
+        1.0,
+        -3.242458603835985e-07,
+        8.717364039512177e-07,
+        -4.085503405804047e-06
+      ],
+      "joint_positions_rad": {
+        "LB_joint": 0.8815544843673706,
+        "LL_joint": 1.556647777557373,
+        "RB_joint": -0.8807480335235596,
+        "RL_joint": -1.5579423904418945,
+        "LL1_joint": -0.5634962916374207,
+        "RL1_joint": 0.5653408169746399,
+        "LL2_joint": 0.45190659165382385,
+        "RL2_joint": -0.45345988869667053,
+        "LL3_joint": -0.5635214447975159,
+        "RL3_joint": 0.56532883644104,
+        "LL3_LS_closure": 0.5635677576065063,
+        "RL3_RS_closure": -0.5653706789016724,
+        "LW_joint": -0.0017341466154903173,
+        "RW_joint": 0.005145342089235783
+      },
+      "root_speed_m_s": 5.173397221369669e-05,
+      "root_angular_speed_rad_s": 0.0002484215656295419,
+      "max_joint_speed_rad_s": 0.1993933767080307,
+      "base_ground_normal_n": 131.0396270751953,
+      "leg_ground_normal_n_lr": [
+        0.0,
+        0.0
+      ],
+      "both_ground_contact_fraction": 0.0,
+      "wheel_ground_normal_n_lr": [
+        12.317316055297852,
+        12.431822776794434
+      ],
+      "chassis_and_running_gear_support_fraction": 1.0,
+      "both_ground_touched_during_fall": false,
+      "motor_effort_nm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "initial_external_hinge_gap_mm": [
+        0.002070135436952114,
+        0.003837446914985776,
+        0.003846260719001293,
+        0.0019078725017607212
+      ],
+      "final_window_peak_hinge_gap_mm": [
+        0.007864425890147686,
+        0.008557419292628765,
+        0.012063279747962952,
+        0.007629918400198221
+      ],
+      "final_window_peak_stop_force_n_lr": [
+        46.43670654296875,
+        52.13954162597656
+      ],
+      "wheel_x_body_m_lr": [
+        -0.3381822407245636,
+        -0.3384571373462677
+      ],
+      "max_leg_motor_speed_rad_s": 0.0429442897439003,
+      "source_pose": "both_rear"
+    },
+    "both_rear/09": {
+      "pose": "both_rear/09",
+      "position_m": [
+        -0.000591278076171875,
+        -9.1552734375e-05,
+        0.13974551856517792
+      ],
+      "quaternion_wxyz": [
+        0.9999999403953552,
+        -4.684707377577979e-08,
+        7.38717062631622e-07,
+        -0.0003604443045333028
+      ],
+      "joint_positions_rad": {
+        "LB_joint": 0.8815868496894836,
+        "LL_joint": 1.5566930770874023,
+        "RB_joint": -0.8807820677757263,
+        "RL_joint": -1.5580261945724487,
+        "LL1_joint": -0.5635151863098145,
+        "RL1_joint": 0.5653868913650513,
+        "LL2_joint": 0.45191046595573425,
+        "RL2_joint": -0.45349952578544617,
+        "LL3_joint": -0.5634891986846924,
+        "RL3_joint": 0.5653152465820312,
+        "LL3_LS_closure": 0.5634714961051941,
+        "RL3_RS_closure": -0.5652469992637634,
+        "LW_joint": -0.12154911458492279,
+        "RW_joint": 0.20787514746189117
+      },
+      "root_speed_m_s": 0.0003183116496074945,
+      "root_angular_speed_rad_s": 0.0007474678568542004,
+      "max_joint_speed_rad_s": 0.03187219426035881,
+      "base_ground_normal_n": 131.00140380859375,
+      "leg_ground_normal_n_lr": [
+        0.0,
+        0.0
+      ],
+      "both_ground_contact_fraction": 0.0,
+      "wheel_ground_normal_n_lr": [
+        12.374927520751953,
+        12.390681266784668
+      ],
+      "chassis_and_running_gear_support_fraction": 1.0,
+      "both_ground_touched_during_fall": false,
+      "motor_effort_nm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "initial_external_hinge_gap_mm": [
+        0.003856494091451168,
+        0.004306409507989883,
+        0.007896659895777702,
+        0.007864552550017834
+      ],
+      "final_window_peak_hinge_gap_mm": [
+        0.007905258797109127,
+        0.007886755280196667,
+        0.0076311551965773106,
+        0.007865343242883682
+      ],
+      "final_window_peak_stop_force_n_lr": [
+        35.91991424560547,
+        55.681209564208984
+      ],
+      "wheel_x_body_m_lr": [
+        -0.3381715416908264,
+        -0.3384433388710022
+      ],
+      "max_leg_motor_speed_rad_s": 0.0052410755306482315,
+      "source_pose": "both_rear/09"
+    },
+    "both_rear/10": {
+      "pose": "both_rear/05",
+      "position_m": [
+        -0.000217437744140625,
+        -2.47955322265625e-05,
+        0.13974474370479584
+      ],
+      "quaternion_wxyz": [
+        1.0000001192092896,
+        4.460420086616068e-07,
+        7.166523232626787e-07,
+        9.97256429400295e-05
+      ],
+      "joint_positions_rad": {
+        "LB_joint": 0.8815800547599792,
+        "LL_joint": 1.5567258596420288,
+        "RB_joint": -0.8807708621025085,
+        "RL_joint": -1.55794095993042,
+        "LL1_joint": -0.563571035861969,
+        "RL1_joint": 0.5653035044670105,
+        "LL2_joint": 0.45192751288414,
+        "RL2_joint": -0.45345571637153625,
+        "LL3_joint": -0.5635020732879639,
+        "RL3_joint": 0.5653170943260193,
+        "LL3_LS_closure": 0.5635063648223877,
+        "RL3_RS_closure": -0.565313994884491,
+        "LW_joint": -0.0676703006029129,
+        "RW_joint": 0.004428119398653507
+      },
+      "root_speed_m_s": 0.00017365951498504728,
+      "root_angular_speed_rad_s": 0.0007753013633191586,
+      "max_joint_speed_rad_s": 0.15824748575687408,
+      "base_ground_normal_n": 130.89242553710938,
+      "leg_ground_normal_n_lr": [
+        0.0,
+        0.0
+      ],
+      "both_ground_contact_fraction": 0.0,
+      "wheel_ground_normal_n_lr": [
+        12.408851623535156,
+        12.37313461303711
+      ],
+      "chassis_and_running_gear_support_fraction": 1.0,
+      "both_ground_touched_during_fall": false,
+      "motor_effort_nm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "initial_external_hinge_gap_mm": [
+        0.003820397425442934,
+        0.0005092623177915812,
+        0.00047706993063911796,
+        0.0038251890800893307
+      ],
+      "final_window_peak_hinge_gap_mm": [
+        0.007674893829971552,
+        0.007640794850885868,
+        0.007634107489138842,
+        0.007644281256943941
+      ],
+      "final_window_peak_stop_force_n_lr": [
+        33.478675842285156,
+        39.2333869934082
+      ],
+      "wheel_x_body_m_lr": [
+        -0.3381773829460144,
+        -0.33844783902168274
+      ],
+      "max_leg_motor_speed_rad_s": 0.03691601753234863,
+      "source_pose": "both_rear/05"
+    },
+    "both_rear/11": {
+      "pose": "both_rear/04",
+      "position_m": [
+        -0.0010833740234375,
+        -0.00038063526153564453,
+        0.13974736630916595
+      ],
+      "quaternion_wxyz": [
+        0.9999999403953552,
+        1.7744885383308429e-07,
+        5.973217866994673e-07,
+        -0.00045139429857954383
+      ],
+      "joint_positions_rad": {
+        "LB_joint": 0.8815780878067017,
+        "LL_joint": 1.5565731525421143,
+        "RB_joint": -0.8808062672615051,
+        "RL_joint": -1.557971477508545,
+        "LL1_joint": -0.563411295413971,
+        "RL1_joint": 0.5653120279312134,
+        "LL2_joint": 0.45183414220809937,
+        "RL2_joint": -0.45344415307044983,
+        "LL3_joint": -0.5634519457817078,
+        "RL3_joint": 0.5652580857276917,
+        "LL3_LS_closure": 0.5635280013084412,
+        "RL3_RS_closure": -0.5651850700378418,
+        "LW_joint": -0.17774690687656403,
+        "RW_joint": 0.0763775035738945
+      },
+      "root_speed_m_s": 0.00011724293290171772,
+      "root_angular_speed_rad_s": 1.677501313679386e-05,
+      "max_joint_speed_rad_s": 0.10333625972270966,
+      "base_ground_normal_n": 130.50775146484375,
+      "leg_ground_normal_n_lr": [
+        0.0,
+        0.0
+      ],
+      "both_ground_contact_fraction": 0.0,
+      "wheel_ground_normal_n_lr": [
+        12.424190521240234,
+        12.458203315734863
+      ],
+      "chassis_and_running_gear_support_fraction": 1.0,
+      "both_ground_touched_during_fall": false,
+      "motor_effort_nm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "initial_external_hinge_gap_mm": [
+        0.007634573150426149,
+        0.0076401554979383945,
+        0.0001043081283569336,
+        0.003822866827249527
+      ],
+      "final_window_peak_hinge_gap_mm": [
+        0.011450453661382198,
+        0.007653570733964443,
+        0.007631257176399231,
+        0.007634049281477928
+      ],
+      "final_window_peak_stop_force_n_lr": [
+        27.38552474975586,
+        36.539459228515625
+      ],
+      "wheel_x_body_m_lr": [
+        -0.3381745219230652,
+        -0.3384315073490143
+      ],
+      "max_leg_motor_speed_rad_s": 0.022089170292019844,
+      "source_pose": "both_rear/04"
+    },
+    "left_rear": {
+      "pose": "left_rear/07",
+      "position_m": [
+        -4.00543212890625e-05,
+        -3.719329833984375e-05,
+        0.15405485033988953
+      ],
+      "quaternion_wxyz": [
+        0.9989767670631409,
+        -0.045227907598018646,
+        3.1385004604089772e-06,
+        -6.429570930777118e-05
+      ],
+      "joint_positions_rad": {
+        "LB_joint": 0.9002555012702942,
+        "LL_joint": 1.570000171661377,
+        "RB_joint": 0.48182862997055054,
+        "RL_joint": 1.0378949642181396,
+        "LL1_joint": -0.558827817440033,
+        "RL1_joint": -0.3994695544242859,
+        "LL2_joint": 0.44793277978897095,
+        "RL2_joint": 0.2428908795118332,
+        "LL3_joint": -0.5588701367378235,
+        "RL3_joint": -0.39953136444091797,
+        "LL3_LS_closure": 0.5589432120323181,
+        "RL3_RS_closure": 0.3994443714618683,
+        "LW_joint": -0.0014671686803922057,
+        "RW_joint": 0.0023048401344567537
+      },
+      "root_speed_m_s": 7.717229891568422e-05,
+      "root_angular_speed_rad_s": 0.0004756558919325471,
+      "max_joint_speed_rad_s": 0.1516321748495102,
+      "base_ground_normal_n": 70.56825256347656,
+      "leg_ground_normal_n_lr": [
+        0.0,
+        32.75846862792969
+      ],
+      "both_ground_contact_fraction": 1.0,
+      "wheel_ground_normal_n_lr": [
+        13.716028213500977,
+        37.89606475830078
+      ],
+      "chassis_and_running_gear_support_fraction": 1.0,
+      "both_ground_touched_during_fall": true,
+      "motor_effort_nm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "initial_external_hinge_gap_mm": [
+        0.004075842443853617,
+        0.003973472397774458,
+        0.0013699346454814076,
+        0.0020267770159989595
+      ],
+      "final_window_peak_hinge_gap_mm": [
+        0.004204980097711086,
+        0.004952927120029926,
+        0.005845820065587759,
+        0.005805871915072203
+      ],
+      "final_window_peak_stop_force_n_lr": [
+        0.0,
+        190.96339416503906
+      ],
+      "wheel_x_body_m_lr": [
+        -0.339164137840271,
+        0.11706728488206863
+      ],
+      "max_leg_motor_speed_rad_s": 0.029343515634536743,
+      "source_pose": "left_rear/07"
+    },
+    "left_rear/01": {
+      "pose": "left_rear/13",
+      "position_m": [
+        0.000110626220703125,
+        8.0108642578125e-05,
+        0.1540551334619522
+      ],
+      "quaternion_wxyz": [
+        0.9989767074584961,
+        -0.045227497816085815,
+        -3.039149987671408e-06,
+        7.116139749996364e-05
+      ],
+      "joint_positions_rad": {
+        "LB_joint": 0.9003677368164062,
+        "LL_joint": 1.5699999332427979,
+        "RB_joint": 0.4818408191204071,
+        "RL_joint": 1.0377956628799438,
+        "LL1_joint": -0.5587448477745056,
+        "RL1_joint": -0.39940157532691956,
+        "LL2_joint": 0.44784224033355713,
+        "RL2_joint": 0.24285955727100372,
+        "LL3_joint": -0.5587108135223389,
+        "RL3_joint": -0.39942294359207153,
+        "LL3_LS_closure": 0.5586705207824707,
+        "RL3_RS_closure": 0.39939644932746887,
+        "LW_joint": -0.007300163619220257,
+        "RW_joint": -0.0006107414956204593
+      },
+      "root_speed_m_s": 0.00014371267752721906,
+      "root_angular_speed_rad_s": 0.0009126865188591182,
+      "max_joint_speed_rad_s": 0.02944362908601761,
+      "base_ground_normal_n": 69.76783752441406,
+      "leg_ground_normal_n_lr": [
+        0.0,
+        33.581668853759766
+      ],
+      "both_ground_contact_fraction": 1.0,
+      "wheel_ground_normal_n_lr": [
+        14.615724563598633,
+        37.92184829711914
+      ],
+      "chassis_and_running_gear_support_fraction": 1.0,
+      "both_ground_touched_during_fall": true,
+      "motor_effort_nm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "initial_external_hinge_gap_mm": [
+        0.0011324882507324219,
+        0.0035477459896355867,
+        0.005728328600525856,
+        0.0057341596111655235
+      ],
+      "final_window_peak_hinge_gap_mm": [
+        0.004527697339653969,
+        0.004508372396230698,
+        0.004322081804275513,
+        0.004267563112080097
+      ],
+      "final_window_peak_stop_force_n_lr": [
+        0.0,
+        195.3911590576172
+      ],
+      "wheel_x_body_m_lr": [
+        -0.33912602066993713,
+        0.11707206815481186
+      ],
+      "max_leg_motor_speed_rad_s": 0.005245382431894541,
+      "source_pose": "left_rear/13"
+    },
+    "left_rear/02": {
+      "pose": "left_rear/04",
+      "position_m": [
+        5.340576171875e-05,
+        8.726119995117188e-05,
+        0.15405426919460297
+      ],
+      "quaternion_wxyz": [
+        0.9989766478538513,
+        -0.04522930458188057,
+        -4.246062871970935e-06,
+        9.601822966942564e-05
+      ],
+      "joint_positions_rad": {
+        "LB_joint": 0.9002787470817566,
+        "LL_joint": 1.5699999332427979,
+        "RB_joint": 0.48182201385498047,
+        "RL_joint": 1.037816047668457,
+        "LL1_joint": -0.5588045120239258,
+        "RL1_joint": -0.39943885803222656,
+        "LL2_joint": 0.4479201138019562,
+        "RL2_joint": 0.24288931488990784,
+        "LL3_joint": -0.558849036693573,
+        "RL3_joint": -0.3994506895542145,
+        "LL3_LS_closure": 0.5588928461074829,
+        "RL3_RS_closure": 0.39941051602363586,
+        "LW_joint": -0.00010118849604623392,
+        "RW_joint": -0.00033527231425978243
+      },
+      "root_speed_m_s": 0.0001227400207426399,
+      "root_angular_speed_rad_s": 0.0007820052560418844,
+      "max_joint_speed_rad_s": 0.021712008863687515,
+      "base_ground_normal_n": 70.01968383789062,
+      "leg_ground_normal_n_lr": [
+        0.0,
+        32.253414154052734
+      ],
+      "both_ground_contact_fraction": 1.0,
+      "wheel_ground_normal_n_lr": [
+        14.465293884277344,
+        39.06802749633789
+      ],
+      "chassis_and_running_gear_support_fraction": 1.0,
+      "both_ground_touched_during_fall": true,
+      "motor_effort_nm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "initial_external_hinge_gap_mm": [
+        0.005728251300752163,
+        0.004715471528470516,
+        0.0008965497254393995,
+        0.001936921733431518
+      ],
+      "final_window_peak_hinge_gap_mm": [
+        0.004091610200703144,
+        0.004881536588072777,
+        0.002085310872644186,
+        0.005742189008742571
+      ],
+      "final_window_peak_stop_force_n_lr": [
+        0.0,
+        190.583984375
+      ],
+      "wheel_x_body_m_lr": [
+        -0.33915331959724426,
+        0.11706865578889847
+      ],
+      "max_leg_motor_speed_rad_s": 0.005051657557487488,
+      "source_pose": "left_rear/04"
+    },
+    "left_rear/03": {
+      "pose": "left_rear/10",
+      "position_m": [
+        1.1444091796875e-05,
+        -7.05718994140625e-05,
+        0.1540549397468567
+      ],
+      "quaternion_wxyz": [
+        0.9989764094352722,
+        -0.045233335345983505,
+        3.6506371543509886e-06,
+        -7.199135143309832e-05
+      ],
+      "joint_positions_rad": {
+        "LB_joint": 0.9003407955169678,
+        "LL_joint": 1.570000171661377,
+        "RB_joint": 0.48185423016548157,
+        "RL_joint": 1.0378706455230713,
+        "LL1_joint": -0.5587660074234009,
+        "RL1_joint": -0.39945560693740845,
+        "LL2_joint": 0.4478699266910553,
+        "RL2_joint": 0.24289405345916748,
+        "LL3_joint": -0.5587565302848816,
+        "RL3_joint": -0.39950618147850037,
+        "LL3_LS_closure": 0.5587483048439026,
+        "RL3_RS_closure": 0.3994279205799103,
+        "LW_joint": -0.0036494440864771605,
+        "RW_joint": 0.0027410639449954033
+      },
+      "root_speed_m_s": 0.0002658315934240818,
+      "root_angular_speed_rad_s": 0.0007710561039857566,
+      "max_joint_speed_rad_s": 0.10213925689458847,
+      "base_ground_normal_n": 70.07571411132812,
+      "leg_ground_normal_n_lr": [
+        0.0,
+        31.2111873626709
+      ],
+      "both_ground_contact_fraction": 1.0,
+      "wheel_ground_normal_n_lr": [
+        14.428921699523926,
+        39.51213836669922
+      ],
+      "chassis_and_running_gear_support_fraction": 1.0,
+      "both_ground_touched_during_fall": true,
+      "motor_effort_nm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "initial_external_hinge_gap_mm": [
+        0.0038241150323301554,
+        0.003109028795734048,
+        0.00573778385296464,
+        0.0019660498946905136
+      ],
+      "final_window_peak_hinge_gap_mm": [
+        0.004517780151218176,
+        0.006247400306165218,
+        0.004271210636943579,
+        0.006075600162148476
+      ],
+      "final_window_peak_stop_force_n_lr": [
+        0.0,
+        190.27392578125
+      ],
+      "wheel_x_body_m_lr": [
+        -0.339135080575943,
+        0.11706691980361938
+      ],
+      "max_leg_motor_speed_rad_s": 0.02077868953347206,
+      "source_pose": "left_rear/10"
+    },
+    "left_rear/04": {
+      "pose": "left_rear/09",
+      "position_m": [
+        -7.62939453125e-06,
+        9.918212890625e-05,
+        0.1540539264678955
+      ],
+      "quaternion_wxyz": [
+        0.9989765286445618,
+        -0.04523216187953949,
+        -1.8151888525608229e-06,
+        4.1654217056930065e-05
+      ],
+      "joint_positions_rad": {
+        "LB_joint": 0.9002225399017334,
+        "LL_joint": 1.5700000524520874,
+        "RB_joint": 0.4818252623081207,
+        "RL_joint": 1.0378273725509644,
+        "LL1_joint": -0.5588465929031372,
+        "RL1_joint": -0.3994557559490204,
+        "LL2_joint": 0.44796815514564514,
+        "RL2_joint": 0.24290545284748077,
+        "LL3_joint": -0.5589413642883301,
+        "RL3_joint": -0.39945530891418457,
+        "LL3_LS_closure": 0.5590503811836243,
+        "RL3_RS_closure": 0.39940887689590454,
+        "LW_joint": -2.5806844860198908e-05,
+        "RW_joint": 5.6456454331055284e-05
+      },
+      "root_speed_m_s": 0.0007016939343884587,
+      "root_angular_speed_rad_s": 0.0021415851078927517,
+      "max_joint_speed_rad_s": 0.05526687949895859,
+      "base_ground_normal_n": 69.79026794433594,
+      "leg_ground_normal_n_lr": [
+        0.0,
+        32.8598518371582
+      ],
+      "both_ground_contact_fraction": 1.0,
+      "wheel_ground_normal_n_lr": [
+        14.625993728637695,
+        38.24190139770508
+      ],
+      "chassis_and_running_gear_support_fraction": 1.0,
+      "both_ground_touched_during_fall": true,
+      "motor_effort_nm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "initial_external_hinge_gap_mm": [
+        0.003975678700953722,
+        0.008117414079606533,
+        0.0019433880224823952,
+        0.008534620516002178
+      ],
+      "final_window_peak_hinge_gap_mm": [
+        0.006040468346327543,
+        0.00548541359603405,
+        0.004319692496210337,
+        0.006041295360773802
+      ],
+      "final_window_peak_stop_force_n_lr": [
+        0.0,
+        193.39964294433594
+      ],
+      "wheel_x_body_m_lr": [
+        -0.33917707204818726,
+        0.11706604808568954
+      ],
+      "max_leg_motor_speed_rad_s": 0.009385920129716396,
+      "source_pose": "left_rear/09"
+    },
+    "left_rear/05": {
+      "pose": "left_rear/15",
+      "position_m": [
+        -4.38690185546875e-05,
+        -6.866455078125e-05,
+        0.15405362844467163
+      ],
+      "quaternion_wxyz": [
+        0.9989765882492065,
+        -0.04522939398884773,
+        3.7099418932484696e-06,
+        -7.212844502646476e-05
+      ],
+      "joint_positions_rad": {
+        "LB_joint": 0.9002934694290161,
+        "LL_joint": 1.5699999332427979,
+        "RB_joint": 0.4818374216556549,
+        "RL_joint": 1.0379250049591064,
+        "LL1_joint": -0.5587947368621826,
+        "RL1_joint": -0.39947080612182617,
+        "LL2_joint": 0.44790923595428467,
+        "RL2_joint": 0.24288007616996765,
+        "LL3_joint": -0.5588252544403076,
+        "RL3_joint": -0.39954429864883423,
+        "LL3_LS_closure": 0.5588540434837341,
+        "RL3_RS_closure": 0.39945343136787415,
+        "LW_joint": -0.009047457948327065,
+        "RW_joint": 0.0013683411525562406
+      },
+      "root_speed_m_s": 0.00014507019659504294,
+      "root_angular_speed_rad_s": 0.0008986038737930357,
+      "max_joint_speed_rad_s": 0.013438009656965733,
+      "base_ground_normal_n": 69.71931457519531,
+      "leg_ground_normal_n_lr": [
+        0.0,
+        33.79811096191406
+      ],
+      "both_ground_contact_fraction": 1.0,
+      "wheel_ground_normal_n_lr": [
+        14.579133987426758,
+        37.322757720947266
+      ],
+      "chassis_and_running_gear_support_fraction": 1.0,
+      "both_ground_touched_during_fall": true,
+      "motor_effort_nm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "initial_external_hinge_gap_mm": [
+        0.0004172325134277344,
+        0.0038728758227080107,
+        0.001947796088643372,
+        0.002697768621146679
+      ],
+      "final_window_peak_hinge_gap_mm": [
+        0.005739481654018164,
+        0.0057644592598080635,
+        0.006922242697328329,
+        0.006060945335775614
+      ],
+      "final_window_peak_stop_force_n_lr": [
+        0.0,
+        191.1028289794922
+      ],
+      "wheel_x_body_m_lr": [
+        -0.3391522765159607,
+        0.11706889420747757
+      ],
+      "max_leg_motor_speed_rad_s": 0.0031514072325080633,
+      "source_pose": "left_rear/15"
+    },
+    "left_rear/06": {
+      "pose": "left_rear/12",
+      "position_m": [
+        3.0517578125e-05,
+        5.14984130859375e-05,
+        0.15405462682247162
+      ],
+      "quaternion_wxyz": [
+        0.9989765882492065,
+        -0.04523206502199173,
+        -1.3515339105651947e-06,
+        3.5287594073452055e-05
+      ],
+      "joint_positions_rad": {
+        "LB_joint": 0.9003153443336487,
+        "LL_joint": 1.5700000524520874,
+        "RB_joint": 0.4818305969238281,
+        "RL_joint": 1.0377848148345947,
+        "LL1_joint": -0.5587700605392456,
+        "RL1_joint": -0.39942288398742676,
+        "LL2_joint": 0.44789400696754456,
+        "RL2_joint": 0.24288594722747803,
+        "LL3_joint": -0.5588015913963318,
+        "RL3_joint": -0.3994133472442627,
+        "LL3_LS_closure": 0.5587998628616333,
+        "RL3_RS_closure": 0.39939069747924805,
+        "LW_joint": 0.0006727659492753446,
+        "RW_joint": -0.0019369246438145638
+      },
+      "root_speed_m_s": 0.0002696898009162396,
+      "root_angular_speed_rad_s": 0.0010235595982521772,
+      "max_joint_speed_rad_s": 0.0893615335226059,
+      "base_ground_normal_n": 69.78523254394531,
+      "leg_ground_normal_n_lr": [
+        0.0,
+        33.08955383300781
+      ],
+      "both_ground_contact_fraction": 1.0,
+      "wheel_ground_normal_n_lr": [
+        14.792974472045898,
+        37.5499382019043
+      ],
+      "chassis_and_running_gear_support_fraction": 1.0,
+      "both_ground_touched_during_fall": true,
+      "motor_effort_nm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "initial_external_hinge_gap_mm": [
+        0.003954735584557056,
+        0.009958704002201557,
+        0.0019085268722847104,
+        0.0038251890800893307
+      ],
+      "final_window_peak_hinge_gap_mm": [
+        0.006032228469848633,
+        0.005175458267331123,
+        0.004373560659587383,
+        0.006906828843057156
+      ],
+      "final_window_peak_stop_force_n_lr": [
+        0.0,
+        210.26589965820312
+      ],
+      "wheel_x_body_m_lr": [
+        -0.3391416668891907,
+        0.11706890910863876
+      ],
+      "max_leg_motor_speed_rad_s": 0.01578095369040966,
+      "source_pose": "left_rear/12"
+    },
+    "left_rear/07": {
+      "pose": "left_rear/01",
+      "position_m": [
+        -3.814697265625e-05,
+        -5.340576171875e-05,
+        0.15405341982841492
+      ],
+      "quaternion_wxyz": [
+        0.9989767074584961,
+        -0.04522799700498581,
+        4.352626092440914e-06,
+        -8.2781320088543e-05
+      ],
+      "joint_positions_rad": {
+        "LB_joint": 0.900259792804718,
+        "LL_joint": 1.5699999332427979,
+        "RB_joint": 0.4818292558193207,
+        "RL_joint": 1.0378551483154297,
+        "LL1_joint": -0.558824360370636,
+        "RL1_joint": -0.3994452655315399,
+        "LL2_joint": 0.44793346524238586,
+        "RL2_joint": 0.2428819239139557,
+        "LL3_joint": -0.5588713884353638,
+        "RL3_joint": -0.3994816541671753,
+        "LL3_LS_closure": 0.558940052986145,
+        "RL3_RS_closure": 0.3994285464286804,
+        "LW_joint": -0.00109125766903162,
+        "RW_joint": 0.0019496141467243433
+      },
+      "root_speed_m_s": 0.00012892008817289025,
+      "root_angular_speed_rad_s": 0.0008695073775015771,
+      "max_joint_speed_rad_s": 0.04039478302001953,
+      "base_ground_normal_n": 69.99490356445312,
+      "leg_ground_normal_n_lr": [
+        0.0,
+        30.368961334228516
+      ],
+      "both_ground_contact_fraction": 1.0,
+      "wheel_ground_normal_n_lr": [
+        14.809584617614746,
+        40.596309661865234
+      ],
+      "chassis_and_running_gear_support_fraction": 1.0,
+      "both_ground_touched_during_fall": true,
+      "motor_effort_nm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "initial_external_hinge_gap_mm": [
+        0.011631920002400875,
+        0.005005925428122282,
+        0.002222422044724226,
+        0.0077591994777321815
+      ],
+      "final_window_peak_hinge_gap_mm": [
+        0.004453328438103199,
+        0.008278879337012768,
+        0.004027567803859711,
+        0.003942279145121574
+      ],
+      "final_window_peak_stop_force_n_lr": [
+        0.0,
+        178.6656951904297
+      ],
+      "wheel_x_body_m_lr": [
+        -0.33916452527046204,
+        0.11706983298063278
+      ],
+      "max_leg_motor_speed_rad_s": 0.007634649984538555,
+      "source_pose": "left_rear/01"
+    },
+    "left_rear/08": {
+      "pose": "left_rear/02",
+      "position_m": [
+        -5.53131103515625e-05,
+        -3.337860107421875e-05,
+        0.15405277907848358
+      ],
+      "quaternion_wxyz": [
+        0.9989765286445618,
+        -0.045231498777866364,
+        4.280439497961197e-06,
+        -8.584142051404342e-05
+      ],
+      "joint_positions_rad": {
+        "LB_joint": 0.9003621339797974,
+        "LL_joint": 1.570000171661377,
+        "RB_joint": 0.48182404041290283,
+        "RL_joint": 1.037856101989746,
+        "LL1_joint": -0.5587531924247742,
+        "RL1_joint": -0.39945611357688904,
+        "LL2_joint": 0.4478444755077362,
+        "RL2_joint": 0.24289065599441528,
+        "LL3_joint": -0.5587151646614075,
+        "RL3_joint": -0.39949315786361694,
+        "LL3_LS_closure": 0.5586972832679749,
+        "RL3_RS_closure": 0.3994329571723938,
+        "LW_joint": 0.0008954018703661859,
+        "RW_joint": -0.002815264742821455
+      },
+      "root_speed_m_s": 0.0004901358624920249,
+      "root_angular_speed_rad_s": 0.001662079244852066,
+      "max_joint_speed_rad_s": 0.030415024608373642,
+      "base_ground_normal_n": 69.82699584960938,
+      "leg_ground_normal_n_lr": [
+        0.0,
+        32.4975471496582
+      ],
+      "both_ground_contact_fraction": 1.0,
+      "wheel_ground_normal_n_lr": [
+        14.593878746032715,
+        38.87709426879883
+      ],
+      "chassis_and_running_gear_support_fraction": 1.0,
+      "both_ground_touched_during_fall": true,
+      "motor_effort_nm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "initial_external_hinge_gap_mm": [
+        0.0002384185791015625,
+        0.009663636796176434,
+        0.005727650597691536,
+        0.00048811256419867277
+      ],
+      "final_window_peak_hinge_gap_mm": [
+        0.0038706320337951183,
+        0.004732849076390266,
+        0.00392497843131423,
+        0.0038251890800893307
+      ],
+      "final_window_peak_stop_force_n_lr": [
+        0.0,
+        188.15245056152344
+      ],
+      "wheel_x_body_m_lr": [
+        -0.33912965655326843,
+        0.1170654296875
+      ],
+      "max_leg_motor_speed_rad_s": 0.003667869372293353,
+      "source_pose": "left_rear/02"
+    },
+    "left_rear/09": {
+      "pose": "left_rear/05",
+      "position_m": [
+        3.814697265625e-05,
+        -2.956390380859375e-05,
+        0.15405292809009552
+      ],
+      "quaternion_wxyz": [
+        0.9989766478538513,
+        -0.04522918537259102,
+        1.796617652871646e-06,
+        -3.571768320398405e-05
+      ],
+      "joint_positions_rad": {
+        "LB_joint": 0.9003019332885742,
+        "LL_joint": 1.570000171661377,
+        "RB_joint": 0.48181211948394775,
+        "RL_joint": 1.0378448963165283,
+        "LL1_joint": -0.5587854385375977,
+        "RL1_joint": -0.3994481861591339,
+        "LL2_joint": 0.44790300726890564,
+        "RL2_joint": 0.24288025498390198,
+        "LL3_joint": -0.5588135123252869,
+        "RL3_joint": -0.3994760811328888,
+        "LL3_LS_closure": 0.558830201625824,
+        "RL3_RS_closure": 0.3994295001029968,
+        "LW_joint": -0.0011142614530399442,
+        "RW_joint": -5.241502003627829e-05
+      },
+      "root_speed_m_s": 0.00038217296241782606,
+      "root_angular_speed_rad_s": 0.0025594476610422134,
+      "max_joint_speed_rad_s": 0.0231942031532526,
+      "base_ground_normal_n": 69.35623931884766,
+      "leg_ground_normal_n_lr": [
+        0.0,
+        33.37968063354492
+      ],
+      "both_ground_contact_fraction": 1.0,
+      "wheel_ground_normal_n_lr": [
+        15.171488761901855,
+        37.88380813598633
+      ],
+      "chassis_and_running_gear_support_fraction": 1.0,
+      "both_ground_touched_during_fall": true,
+      "motor_effort_nm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "initial_external_hinge_gap_mm": [
+        0.006111147813498974,
+        0.003582366043701768,
+        0.002172301057726145,
+        0.003854795591905713
+      ],
+      "final_window_peak_hinge_gap_mm": [
+        0.003975678700953722,
+        0.008335279300808907,
+        0.0057684434577822685,
+        0.003939321264624596
+      ],
+      "final_window_peak_stop_force_n_lr": [
+        0.0,
+        187.61376953125
+      ],
+      "wheel_x_body_m_lr": [
+        -0.3391459584236145,
+        0.11706795543432236
+      ],
+      "max_leg_motor_speed_rad_s": 0.006111718714237213,
+      "source_pose": "left_rear/05"
+    },
+    "left_rear/10": {
+      "pose": "left_rear/08",
+      "position_m": [
+        -7.2479248046875e-05,
+        -2.288818359375e-05,
+        0.15405268967151642
+      ],
+      "quaternion_wxyz": [
+        0.9989765882492065,
+        -0.04523143544793129,
+        3.3557048482180107e-06,
+        -6.462098826887086e-05
+      ],
+      "joint_positions_rad": {
+        "LB_joint": 0.9003213047981262,
+        "LL_joint": 1.5699999332427979,
+        "RB_joint": 0.4818349778652191,
+        "RL_joint": 1.0379090309143066,
+        "LL1_joint": -0.5587829351425171,
+        "RL1_joint": -0.39948201179504395,
+        "LL2_joint": 0.4478759169578552,
+        "RL2_joint": 0.24290135502815247,
+        "LL3_joint": -0.5587720274925232,
+        "RL3_joint": -0.399534672498703,
+        "LL3_LS_closure": 0.5587899088859558,
+        "RL3_RS_closure": 0.39945077896118164,
+        "LW_joint": 0.0005823824321851134,
+        "RW_joint": 0.001664132927544415
+      },
+      "root_speed_m_s": 0.001168695860542357,
+      "root_angular_speed_rad_s": 0.00251761288382113,
+      "max_joint_speed_rad_s": 0.42722782492637634,
+      "base_ground_normal_n": 70.0277099609375,
+      "leg_ground_normal_n_lr": [
+        0.0,
+        31.49161720275879
+      ],
+      "both_ground_contact_fraction": 1.0,
+      "wheel_ground_normal_n_lr": [
+        14.594259262084961,
+        39.36989974975586
+      ],
+      "chassis_and_running_gear_support_fraction": 1.0,
+      "both_ground_touched_during_fall": true,
+      "motor_effort_nm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "initial_external_hinge_gap_mm": [
+        0.0027054534293711185,
+        0.00548541359603405,
+        0.002827964024618268,
+        0.0019240971887484193
+      ],
+      "final_window_peak_hinge_gap_mm": [
+        0.006089016329497099,
+        0.005198781378567219,
+        0.005411486607044935,
+        0.007655021268874407
+      ],
+      "final_window_peak_stop_force_n_lr": [
+        0.0,
+        200.603271484375
+      ],
+      "wheel_x_body_m_lr": [
+        -0.3391413986682892,
+        0.11706746369600296
+      ],
+      "max_leg_motor_speed_rad_s": 0.08491106331348419,
+      "source_pose": "left_rear/08"
+    },
+    "left_rear/11": {
+      "pose": "left_rear/11",
+      "position_m": [
+        5.53131103515625e-05,
+        4.57763671875e-05,
+        0.1540546417236328
+      ],
+      "quaternion_wxyz": [
+        0.9989766478538513,
+        -0.04523163288831711,
+        -1.4477258218903444e-06,
+        3.518286030157469e-05
+      ],
+      "joint_positions_rad": {
+        "LB_joint": 0.9002577066421509,
+        "LL_joint": 1.570000171661377,
+        "RB_joint": 0.48184335231781006,
+        "RL_joint": 1.0378177165985107,
+        "LL1_joint": -0.5588138699531555,
+        "RL1_joint": -0.3994138836860657,
+        "LL2_joint": 0.447942316532135,
+        "RL2_joint": 0.24286501109600067,
+        "LL3_joint": -0.5588865280151367,
+        "RL3_joint": -0.3994377851486206,
+        "LL3_LS_closure": 0.5589404702186584,
+        "RL3_RS_closure": 0.39940014481544495,
+        "LW_joint": -0.0011214809492230415,
+        "RW_joint": -0.0006547693628817797
+      },
+      "root_speed_m_s": 0.00017563051369506866,
+      "root_angular_speed_rad_s": 0.0009221038199029863,
+      "max_joint_speed_rad_s": 0.08943051844835281,
+      "base_ground_normal_n": 69.85900115966797,
+      "leg_ground_normal_n_lr": [
+        0.0,
+        33.79374694824219
+      ],
+      "both_ground_contact_fraction": 1.0,
+      "wheel_ground_normal_n_lr": [
+        14.421036720275879,
+        37.58946228027344
+      ],
+      "chassis_and_running_gear_support_fraction": 1.0,
+      "both_ground_touched_during_fall": true,
+      "motor_effort_nm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "initial_external_hinge_gap_mm": [
+        0.001913160551339388,
+        0.0014975666999816895,
+        0.00426502013579011,
+        0.001928247045725584
+      ],
+      "final_window_peak_hinge_gap_mm": [
+        0.005827325861901045,
+        0.0064413403160870075,
+        0.004267310258001089,
+        0.003830062225461006
+      ],
+      "final_window_peak_stop_force_n_lr": [
+        0.0,
+        181.48297119140625
+      ],
+      "wheel_x_body_m_lr": [
+        -0.3391646146774292,
+        0.11707466095685959
+      ],
+      "max_leg_motor_speed_rad_s": 0.01784674823284149,
+      "source_pose": "left_rear/11"
+    },
+    "right_rear": {
+      "pose": "right_rear/06",
+      "position_m": [
+        3.0517578125e-05,
+        -3.719329833984375e-05,
+        0.15283480286598206
+      ],
+      "quaternion_wxyz": [
+        0.998976469039917,
+        0.045233286917209625,
+        2.587745200344216e-07,
+        -4.419267497723922e-06
+      ],
+      "joint_positions_rad": {
+        "LB_joint": -0.48183923959732056,
+        "LL_joint": -1.0378260612487793,
+        "RB_joint": -0.9002984762191772,
+        "RL_joint": -1.5700000524520874,
+        "LL1_joint": 0.39940980076789856,
+        "RL1_joint": 0.5587882399559021,
+        "LL2_joint": -0.2428535670042038,
+        "RL2_joint": -0.44790545105934143,
+        "LL3_joint": 0.39943698048591614,
+        "RL3_joint": 0.5588244795799255,
+        "LL3_LS_closure": -0.3993971049785614,
+        "RL3_RS_closure": -0.5588486194610596,
+        "LW_joint": 0.0019511176506057382,
+        "RW_joint": -0.0020309886895120144
+      },
+      "root_speed_m_s": 6.0686259530484676e-05,
+      "root_angular_speed_rad_s": 0.00019949486886616796,
+      "max_joint_speed_rad_s": 0.01657942309975624,
+      "base_ground_normal_n": 73.82318115234375,
+      "leg_ground_normal_n_lr": [
+        30.435903549194336,
+        0.0
+      ],
+      "both_ground_contact_fraction": 1.0,
+      "wheel_ground_normal_n_lr": [
+        36.33356475830078,
+        14.784324645996094
+      ],
+      "chassis_and_running_gear_support_fraction": 1.0,
+      "both_ground_touched_during_fall": true,
+      "motor_effort_nm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "initial_external_hinge_gap_mm": [
+        0.007830418646335602,
+        0.002132688881829381,
+        0.001918723457492888,
+        0.0002086162567138672
+      ],
+      "final_window_peak_hinge_gap_mm": [
+        0.006491371430456638,
+        0.00393311632797122,
+        0.005807879380881786,
+        0.00398886576294899
+      ],
+      "final_window_peak_stop_force_n_lr": [
+        167.77993774414062,
+        0.0
+      ],
+      "wheel_x_body_m_lr": [
+        0.11707107722759247,
+        -0.3391475975513458
+      ],
+      "max_leg_motor_speed_rad_s": 0.003039746778085828,
+      "source_pose": "right_rear/06"
+    },
+    "right_rear/01": {
+      "pose": "right_rear/13",
+      "position_m": [
+        -5.7220458984375e-05,
+        -3.24249267578125e-05,
+        0.15283574163913727
+      ],
+      "quaternion_wxyz": [
+        0.9989767074584961,
+        0.045228827744722366,
+        -4.1628433677942667e-07,
+        -2.2649001039098948e-05
+      ],
+      "joint_positions_rad": {
+        "LB_joint": -0.4818463623523712,
+        "LL_joint": -1.0378479957580566,
+        "RB_joint": -0.9004334807395935,
+        "RL_joint": -1.5698304176330566,
+        "LL1_joint": 0.399426132440567,
+        "RL1_joint": 0.5585221648216248,
+        "LL2_joint": -0.24287299811840057,
+        "RL2_joint": -0.4476759135723114,
+        "LL3_joint": 0.3994664251804352,
+        "RL3_joint": 0.5585475564002991,
+        "LL3_LS_closure": -0.39941221475601196,
+        "RL3_RS_closure": -0.5585392713546753,
+        "LW_joint": -0.0003886003978550434,
+        "RW_joint": -0.0027783974073827267
+      },
+      "root_speed_m_s": 0.000161485600983724,
+      "root_angular_speed_rad_s": 0.0016333477105945349,
+      "max_joint_speed_rad_s": 0.053488608449697495,
+      "base_ground_normal_n": 73.10037994384766,
+      "leg_ground_normal_n_lr": [
+        32.23036575317383,
+        0.0
+      ],
+      "both_ground_contact_fraction": 1.0,
+      "wheel_ground_normal_n_lr": [
+        35.34111022949219,
+        15.086155891418457
+      ],
+      "chassis_and_running_gear_support_fraction": 1.0,
+      "both_ground_touched_during_fall": true,
+      "motor_effort_nm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "initial_external_hinge_gap_mm": [
+        0.002859819680452347,
+        0.007660124450922012,
+        0.0001341104507446289,
+        0.005778346676379442
+      ],
+      "final_window_peak_hinge_gap_mm": [
+        0.006021047942340374,
+        0.00404357211664319,
+        0.007646198384463787,
+        0.006085993256419897
+      ],
+      "final_window_peak_stop_force_n_lr": [
+        166.7823944091797,
+        0.0
+      ],
+      "wheel_x_body_m_lr": [
+        0.11707016080617905,
+        -0.33910003304481506
+      ],
+      "max_leg_motor_speed_rad_s": 0.016478581354022026,
+      "source_pose": "right_rear/13"
+    },
+    "right_rear/02": {
+      "pose": "right_rear/11",
+      "position_m": [
+        1.1444091796875e-05,
+        4.1961669921875e-05,
+        0.1528351902961731
+      ],
+      "quaternion_wxyz": [
+        0.9989766478538513,
+        0.045230817049741745,
+        3.7026895824965322e-06,
+        7.805938366800547e-05
+      ],
+      "joint_positions_rad": {
+        "LB_joint": -0.4818393588066101,
+        "LL_joint": -1.03787100315094,
+        "RB_joint": -0.9001729488372803,
+        "RL_joint": -1.5700000524520874,
+        "LL1_joint": 0.3994525074958801,
+        "RL1_joint": 0.5588807463645935,
+        "LL2_joint": -0.24288564920425415,
+        "RL2_joint": -0.4480123221874237,
+        "LL3_joint": 0.39948832988739014,
+        "RL3_joint": 0.5590101480484009,
+        "LL3_LS_closure": -0.39942485094070435,
+        "RL3_RS_closure": -0.5591498017311096,
+        "LW_joint": 0.0017867778660729527,
+        "RW_joint": 0.0009052935056388378
+      },
+      "root_speed_m_s": 0.000539021915756166,
+      "root_angular_speed_rad_s": 0.002182623604312539,
+      "max_joint_speed_rad_s": 0.010788388550281525,
+      "base_ground_normal_n": 74.1402359008789,
+      "leg_ground_normal_n_lr": [
+        31.107769012451172,
+        0.0
+      ],
+      "both_ground_contact_fraction": 1.0,
+      "wheel_ground_normal_n_lr": [
+        36.32576370239258,
+        13.906622886657715
+      ],
+      "chassis_and_running_gear_support_fraction": 1.0,
+      "both_ground_touched_during_fall": true,
+      "motor_effort_nm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "initial_external_hinge_gap_mm": [
+        0.00590682215988636,
+        0.0027392208576202393,
+        0.0019094429444521666,
+        0.004111883696168661
+      ],
+      "final_window_peak_hinge_gap_mm": [
+        0.006306951399892569,
+        0.00542443199083209,
+        0.00572212366387248,
+        0.0038867760449647903
+      ],
+      "final_window_peak_stop_force_n_lr": [
+        179.4300079345703,
+        0.0
+      ],
+      "wheel_x_body_m_lr": [
+        0.117067851126194,
+        -0.3391909599304199
+      ],
+      "max_leg_motor_speed_rad_s": 0.00425030617043376,
+      "source_pose": "right_rear/11"
+    },
+    "right_rear/03": {
+      "pose": "right_rear/16",
+      "position_m": [
+        -5.14984130859375e-05,
+        -2.6702880859375e-05,
+        0.15283611416816711
+      ],
+      "quaternion_wxyz": [
+        0.9989765286445618,
+        0.04523183032870293,
+        -1.3302774277690332e-06,
+        -3.334002394694835e-05
+      ],
+      "joint_positions_rad": {
+        "LB_joint": -0.48185259103775024,
+        "LL_joint": -1.0377801656723022,
+        "RB_joint": -0.900344729423523,
+        "RL_joint": -1.5699623823165894,
+        "LL1_joint": 0.3993999660015106,
+        "RL1_joint": 0.5587186217308044,
+        "LL2_joint": -0.24287348985671997,
+        "RL2_joint": -0.44783952832221985,
+        "LL3_joint": 0.3994015157222748,
+        "RL3_joint": 0.5587392449378967,
+        "LL3_LS_closure": -0.39937642216682434,
+        "RL3_RS_closure": -0.5587470531463623,
+        "LW_joint": -0.0003201210929546505,
+        "RW_joint": -0.002303150249645114
+      },
+      "root_speed_m_s": 0.0002734028676059097,
+      "root_angular_speed_rad_s": 0.0013593259500339627,
+      "max_joint_speed_rad_s": 0.06407920271158218,
+      "base_ground_normal_n": 73.53744506835938,
+      "leg_ground_normal_n_lr": [
+        31.746623992919922,
+        0.0
+      ],
+      "both_ground_contact_fraction": 1.0,
+      "wheel_ground_normal_n_lr": [
+        35.60162353515625,
+        14.632831573486328
+      ],
+      "chassis_and_running_gear_support_fraction": 1.0,
+      "both_ground_touched_during_fall": true,
+      "motor_effort_nm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "initial_external_hinge_gap_mm": [
+        0.006826525088399649,
+        0.002289935713633895,
+        0.0021324807312339544,
+        0.0023402415681630373
+      ],
+      "final_window_peak_hinge_gap_mm": [
+        0.004804371390491724,
+        0.003939433954656124,
+        0.007647199556231499,
+        0.003904900513589382
+      ],
+      "final_window_peak_stop_force_n_lr": [
+        188.98541259765625,
+        0.0
+      ],
+      "wheel_x_body_m_lr": [
+        0.11707267165184021,
+        -0.3391357958316803
+      ],
+      "max_leg_motor_speed_rad_s": 0.014156325720250607,
+      "source_pose": "right_rear/16"
+    },
+    "right_rear/04": {
+      "pose": "right_rear/04",
+      "position_m": [
+        2.6702880859375e-05,
+        -3.695487976074219e-05,
+        0.15283581614494324
+      ],
+      "quaternion_wxyz": [
+        0.9989765286445618,
+        0.045232079923152924,
+        -8.030269782466348e-07,
+        -2.3355654775514267e-05
+      ],
+      "joint_positions_rad": {
+        "LB_joint": -0.4818485975265503,
+        "LL_joint": -1.0378241539001465,
+        "RB_joint": -0.9002385139465332,
+        "RL_joint": -1.5700000524520874,
+        "LL1_joint": 0.3994224965572357,
+        "RL1_joint": 0.558839738368988,
+        "LL2_joint": -0.24287569522857666,
+        "RL2_joint": -0.4479513466358185,
+        "LL3_joint": 0.39944225549697876,
+        "RL3_joint": 0.5589035749435425,
+        "LL3_LS_closure": -0.39939847588539124,
+        "RL3_RS_closure": -0.5589916706085205,
+        "LW_joint": -0.00042246602242812514,
+        "RW_joint": -0.00017173260857816786
+      },
+      "root_speed_m_s": 0.00018176386947743595,
+      "root_angular_speed_rad_s": 0.0009725923300720751,
+      "max_joint_speed_rad_s": 0.00847285520285368,
+      "base_ground_normal_n": 73.63648223876953,
+      "leg_ground_normal_n_lr": [
+        30.93741226196289,
+        0.0
+      ],
+      "both_ground_contact_fraction": 1.0,
+      "wheel_ground_normal_n_lr": [
+        36.238685607910156,
+        14.717512130737305
+      ],
+      "chassis_and_running_gear_support_fraction": 1.0,
+      "both_ground_touched_during_fall": true,
+      "motor_effort_nm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "initial_external_hinge_gap_mm": [
+        0.0019096210598945618,
+        0.004253387451171875,
+        0.0019074068404734135,
+        0.0038147263694554567
+      ],
+      "final_window_peak_hinge_gap_mm": [
+        0.006200190633535385,
+        0.004003840032964945,
+        0.00764615461230278,
+        0.0038779680617153645
+      ],
+      "final_window_peak_stop_force_n_lr": [
+        198.98922729492188,
+        0.0
+      ],
+      "wheel_x_body_m_lr": [
+        0.11706975847482681,
+        -0.3391703963279724
+      ],
+      "max_leg_motor_speed_rad_s": 0.0026290444657206535,
+      "source_pose": "right_rear/04"
+    },
+    "right_rear/05": {
+      "pose": "right_rear/01",
+      "position_m": [
+        0.0,
+        4.9591064453125e-05,
+        0.15283557772636414
+      ],
+      "quaternion_wxyz": [
+        0.998976469039917,
+        0.04523560032248497,
+        2.703415020732791e-06,
+        5.193127799429931e-05
+      ],
+      "joint_positions_rad": {
+        "LB_joint": -0.48185232281684875,
+        "LL_joint": -1.0377801656723022,
+        "RB_joint": -0.9002749919891357,
+        "RL_joint": -1.570000410079956,
+        "LL1_joint": 0.399391233921051,
+        "RL1_joint": 0.5588152408599854,
+        "LL2_joint": -0.24286428093910217,
+        "RL2_joint": -0.44791942834854126,
+        "LL3_joint": 0.3994044363498688,
+        "RL3_joint": 0.5588524341583252,
+        "LL3_LS_closure": -0.39937496185302734,
+        "RL3_RS_closure": -0.5589247941970825,
+        "LW_joint": -0.0033953895326703787,
+        "RW_joint": -0.0016339533030986786
+      },
+      "root_speed_m_s": 0.0008620959706604481,
+      "root_angular_speed_rad_s": 0.003695252351462841,
+      "max_joint_speed_rad_s": 0.0571763776242733,
+      "base_ground_normal_n": 73.41786193847656,
+      "leg_ground_normal_n_lr": [
+        30.13504409790039,
+        0.0
+      ],
+      "both_ground_contact_fraction": 1.0,
+      "wheel_ground_normal_n_lr": [
+        37.4984245300293,
+        15.104662895202637
+      ],
+      "chassis_and_running_gear_support_fraction": 1.0,
+      "both_ground_touched_during_fall": true,
+      "motor_effort_nm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "initial_external_hinge_gap_mm": [
+        0.006248692516237497,
+        0.0010084464447572827,
+        0.0021376805379986763,
+        0.0021714959293603897
+      ],
+      "final_window_peak_hinge_gap_mm": [
+        0.00642093550413847,
+        0.0041175768710672855,
+        0.003933906555175781,
+        0.003904900513589382
+      ],
+      "final_window_peak_stop_force_n_lr": [
+        190.15782165527344,
+        0.0
+      ],
+      "wheel_x_body_m_lr": [
+        0.117076575756073,
+        -0.33916306495666504
+      ],
+      "max_leg_motor_speed_rad_s": 0.014585360884666443,
+      "source_pose": "right_rear/01"
+    },
+    "right_rear/06": {
+      "pose": "right_rear/05",
+      "position_m": [
+        3.4332275390625e-05,
+        -2.288818359375e-05,
+        0.15283451974391937
+      ],
+      "quaternion_wxyz": [
+        0.9989765882492065,
+        0.04523076117038727,
+        -9.072913371710456e-07,
+        -2.9193672162364237e-05
+      ],
+      "joint_positions_rad": {
+        "LB_joint": -0.4818378686904907,
+        "LL_joint": -1.0378223657608032,
+        "RB_joint": -0.9003491401672363,
+        "RL_joint": -1.5700002908706665,
+        "LL1_joint": 0.3994416296482086,
+        "RL1_joint": 0.5587642788887024,
+        "LL2_joint": -0.24289633333683014,
+        "RL2_joint": -0.4478544592857361,
+        "LL3_joint": 0.39944684505462646,
+        "RL3_joint": 0.558731734752655,
+        "LL3_LS_closure": -0.3994073271751404,
+        "RL3_RS_closure": -0.5587185621261597,
+        "LW_joint": 0.0009854959789663553,
+        "RW_joint": -0.002413869835436344
+      },
+      "root_speed_m_s": 0.0004644710279535502,
+      "root_angular_speed_rad_s": 0.0017056508222594857,
+      "max_joint_speed_rad_s": 0.1109585091471672,
+      "base_ground_normal_n": 73.40576934814453,
+      "leg_ground_normal_n_lr": [
+        31.62765884399414,
+        0.0
+      ],
+      "both_ground_contact_fraction": 1.0,
+      "wheel_ground_normal_n_lr": [
+        35.539642333984375,
+        14.790365219116211
+      ],
+      "chassis_and_running_gear_support_fraction": 1.0,
+      "both_ground_touched_during_fall": true,
+      "motor_effort_nm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "initial_external_hinge_gap_mm": [
+        0.005927433259785175,
+        0.0030218143947422504,
+        0.005727010779082775,
+        0.0019907972309738398
+      ],
+      "final_window_peak_hinge_gap_mm": [
+        0.0045916917733848095,
+        0.003960906527936459,
+        0.005804724525660276,
+        0.00400206446647644
+      ],
+      "final_window_peak_stop_force_n_lr": [
+        175.38743591308594,
+        0.0
+      ],
+      "wheel_x_body_m_lr": [
+        0.11706895381212234,
+        -0.33912980556488037
+      ],
+      "max_leg_motor_speed_rad_s": 0.0158854853361845,
+      "source_pose": "right_rear/05"
+    },
+    "right_rear/07": {
+      "pose": "right_rear/14",
+      "position_m": [
+        0.0001354217529296875,
+        -0.0001068115234375,
+        0.15283659100532532
+      ],
+      "quaternion_wxyz": [
+        0.998976469039917,
+        0.045232515782117844,
+        -2.9801340133417398e-06,
+        -7.446550444001332e-05
+      ],
+      "joint_positions_rad": {
+        "LB_joint": -0.48185837268829346,
+        "LL_joint": -1.0378621816635132,
+        "RB_joint": -0.9003157615661621,
+        "RL_joint": -1.5699995756149292,
+        "LL1_joint": 0.3994309604167938,
+        "RL1_joint": 0.5587825179100037,
+        "LL2_joint": -0.24286532402038574,
+        "RL2_joint": -0.44788697361946106,
+        "LL3_joint": 0.3994672894477844,
+        "RL3_joint": 0.558795154094696,
+        "LL3_LS_closure": -0.39940258860588074,
+        "RL3_RS_closure": -0.5588105916976929,
+        "LW_joint": 0.0033841747790575027,
+        "RW_joint": -0.002106610219925642
+      },
+      "root_speed_m_s": 0.0006779841496609151,
+      "root_angular_speed_rad_s": 0.0028483103960752487,
+      "max_joint_speed_rad_s": 0.11101481318473816,
+      "base_ground_normal_n": 73.76824951171875,
+      "leg_ground_normal_n_lr": [
+        33.937896728515625,
+        0.0
+      ],
+      "both_ground_contact_fraction": 1.0,
+      "wheel_ground_normal_n_lr": [
+        33.7321662902832,
+        13.924860000610352
+      ],
+      "chassis_and_running_gear_support_fraction": 1.0,
+      "both_ground_touched_during_fall": true,
+      "motor_effort_nm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "initial_external_hinge_gap_mm": [
+        0.00327168102376163,
+        0.004601926542818546,
+        0.0019171604653820395,
+        0.004275361075997353
+      ],
+      "final_window_peak_hinge_gap_mm": [
+        0.004321479704231024,
+        0.007756909355521202,
+        0.004291534423828125,
+        0.004274348262697458
+      ],
+      "final_window_peak_stop_force_n_lr": [
+        163.15802001953125,
+        0.0
+      ],
+      "wheel_x_body_m_lr": [
+        0.11707435548305511,
+        -0.3391417860984802
+      ],
+      "max_leg_motor_speed_rad_s": 0.01734096370637417,
+      "source_pose": "right_rear/14"
+    },
+    "right_rear/08": {
+      "pose": "right_rear",
+      "position_m": [
+        -4.1961669921875e-05,
+        4.00543212890625e-05,
+        0.1528356522321701
+      ],
+      "quaternion_wxyz": [
+        0.9989765286445618,
+        0.0452321320772171,
+        2.8450385798350908e-06,
+        6.0689664678648114e-05
+      ],
+      "joint_positions_rad": {
+        "LB_joint": -0.48184695839881897,
+        "LL_joint": -1.0377795696258545,
+        "RB_joint": -0.9003175497055054,
+        "RL_joint": -1.5699999332427979,
+        "LL1_joint": 0.3994227349758148,
+        "RL1_joint": 0.5587924122810364,
+        "LL2_joint": -0.24290069937705994,
+        "RL2_joint": -0.4478800594806671,
+        "LL3_joint": 0.3994094431400299,
+        "RL3_joint": 0.5587763786315918,
+        "LL3_LS_closure": -0.3993808627128601,
+        "RL3_RS_closure": -0.5587948560714722,
+        "LW_joint": -0.0003820932761300355,
+        "RW_joint": -0.0027528563514351845
+      },
+      "root_speed_m_s": 0.00034837465500459075,
+      "root_angular_speed_rad_s": 0.0010726279579102993,
+      "max_joint_speed_rad_s": 0.06897460669279099,
+      "base_ground_normal_n": 73.30921936035156,
+      "leg_ground_normal_n_lr": [
+        30.555978775024414,
+        0.0
+      ],
+      "both_ground_contact_fraction": 1.0,
+      "wheel_ground_normal_n_lr": [
+        36.48811340332031,
+        15.274258613586426
+      ],
+      "chassis_and_running_gear_support_fraction": 1.0,
+      "both_ground_touched_during_fall": true,
+      "motor_effort_nm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "initial_external_hinge_gap_mm": [
+        0.004991244059056044,
+        0.0004470348358154297,
+        0.0019204007694497705,
+        0.003868136089295149
+      ],
+      "final_window_peak_hinge_gap_mm": [
+        0.00860255304723978,
+        0.008192169480025768,
+        0.007866966538131237,
+        0.007908347994089127
+      ],
+      "final_window_peak_stop_force_n_lr": [
+        166.345703125,
+        0.0
+      ],
+      "wheel_x_body_m_lr": [
+        0.11706729233264923,
+        -0.3391438126564026
+      ],
+      "max_leg_motor_speed_rad_s": 0.00991806574165821,
+      "source_pose": "right_rear"
+    },
+    "right_rear/09": {
+      "pose": "right_rear/09",
+      "position_m": [
+        -3.24249267578125e-05,
+        7.82012939453125e-05,
+        0.15283441543579102
+      ],
+      "quaternion_wxyz": [
+        0.998976469039917,
+        0.04523289203643799,
+        4.1344355850014836e-06,
+        8.619924483355135e-05
+      ],
+      "joint_positions_rad": {
+        "LB_joint": -0.4818500280380249,
+        "LL_joint": -1.0378435850143433,
+        "RB_joint": -0.9002671241760254,
+        "RL_joint": -1.5699999332427979,
+        "LL1_joint": 0.3994344174861908,
+        "RL1_joint": 0.5588127374649048,
+        "LL2_joint": -0.24288131296634674,
+        "RL2_joint": -0.44793057441711426,
+        "LL3_joint": 0.3994632363319397,
+        "RL3_joint": 0.558876097202301,
+        "LL3_LS_closure": -0.39940881729125977,
+        "RL3_RS_closure": -0.5589423179626465,
+        "LW_joint": 0.0017074591014534235,
+        "RW_joint": -0.0022790278308093548
+      },
+      "root_speed_m_s": 0.00012528318620752543,
+      "root_angular_speed_rad_s": 0.0002428417355986312,
+      "max_joint_speed_rad_s": 0.06869379431009293,
+      "base_ground_normal_n": 73.70927429199219,
+      "leg_ground_normal_n_lr": [
+        30.443389892578125,
+        0.0
+      ],
+      "both_ground_contact_fraction": 1.0,
+      "wheel_ground_normal_n_lr": [
+        36.538631439208984,
+        14.675698280334473
+      ],
+      "chassis_and_running_gear_support_fraction": 1.0,
+      "both_ground_touched_during_fall": true,
+      "motor_effort_nm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "initial_external_hinge_gap_mm": [
+        0.004120278637856245,
+        0.006052806973457336,
+        0.0060317316092550755,
+        0.0038208113983273506
+      ],
+      "final_window_peak_hinge_gap_mm": [
+        0.005241741891950369,
+        0.004479874856770039,
+        0.006038924213498831,
+        0.004311723634600639
+      ],
+      "final_window_peak_stop_force_n_lr": [
+        182.75668334960938,
+        0.0
+      ],
+      "wheel_x_body_m_lr": [
+        0.1170697808265686,
+        -0.33916378021240234
+      ],
+      "max_leg_motor_speed_rad_s": 0.012106403708457947,
+      "source_pose": "right_rear/09"
+    },
+    "right_rear/10": {
+      "pose": "right_rear/03",
+      "position_m": [
+        1.9073486328125e-05,
+        5.459785461425781e-05,
+        0.1528356522321701
+      ],
+      "quaternion_wxyz": [
+        0.9989767074584961,
+        0.045228611677885056,
+        3.6142296266916674e-06,
+        6.314434722298756e-05
+      ],
+      "joint_positions_rad": {
+        "LB_joint": -0.48186013102531433,
+        "LL_joint": -1.0378156900405884,
+        "RB_joint": -0.9002755284309387,
+        "RL_joint": -1.5699995756149292,
+        "LL1_joint": 0.39940938353538513,
+        "RL1_joint": 0.5588034391403198,
+        "LL2_joint": -0.24287307262420654,
+        "RL2_joint": -0.44792309403419495,
+        "LL3_joint": 0.3994341790676117,
+        "RL3_joint": 0.5588586926460266,
+        "LL3_LS_closure": -0.39939162135124207,
+        "RL3_RS_closure": -0.5589030385017395,
+        "LW_joint": -0.002409215783700347,
+        "RW_joint": -0.0016841624164953828
+      },
+      "root_speed_m_s": 0.00024723500246182084,
+      "root_angular_speed_rad_s": 0.0012690781150013208,
+      "max_joint_speed_rad_s": 0.15711483359336853,
+      "base_ground_normal_n": 73.70333862304688,
+      "leg_ground_normal_n_lr": [
+        28.9163761138916,
+        0.0
+      ],
+      "both_ground_contact_fraction": 1.0,
+      "wheel_ground_normal_n_lr": [
+        38.08116149902344,
+        14.907687187194824
+      ],
+      "chassis_and_running_gear_support_fraction": 1.0,
+      "both_ground_touched_during_fall": true,
+      "motor_effort_nm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "initial_external_hinge_gap_mm": [
+        0.0024094884283840656,
+        0.001913160551339388,
+        0.0019082797225564718,
+        0.002072493778541684
+      ],
+      "final_window_peak_hinge_gap_mm": [
+        0.006283389870077372,
+        0.0022256169468164444,
+        0.0057418798096477985,
+        0.003884440055117011
+      ],
+      "final_window_peak_stop_force_n_lr": [
+        171.9547576904297,
+        0.0
+      ],
+      "wheel_x_body_m_lr": [
+        0.11707430332899094,
+        -0.3391580581665039
+      ],
+      "max_leg_motor_speed_rad_s": 0.023020077496767044,
+      "source_pose": "right_rear/03"
+    },
+    "right_rear/11": {
+      "pose": "right_rear/15",
+      "position_m": [
+        -2.09808349609375e-05,
+        1.71661376953125e-05,
+        0.15283635258674622
+      ],
+      "quaternion_wxyz": [
+        0.9989764094352722,
+        0.04523572698235512,
+        9.316863156527688e-07,
+        1.1772327525250148e-05
+      ],
+      "joint_positions_rad": {
+        "LB_joint": -0.4818647801876068,
+        "LL_joint": -1.0378320217132568,
+        "RB_joint": -0.9002834558486938,
+        "RL_joint": -1.570000171661377,
+        "LL1_joint": 0.39942026138305664,
+        "RL1_joint": 0.5588065385818481,
+        "LL2_joint": -0.2428775578737259,
+        "RL2_joint": -0.4479142427444458,
+        "LL3_joint": 0.3994550108909607,
+        "RL3_joint": 0.5588420033454895,
+        "LL3_LS_closure": -0.3993971347808838,
+        "RL3_RS_closure": -0.558896541595459,
+        "LW_joint": -0.0005879604141227901,
+        "RW_joint": -0.0008496100781485438
+      },
+      "root_speed_m_s": 0.00010327273048460484,
+      "root_angular_speed_rad_s": 0.001263375859707594,
+      "max_joint_speed_rad_s": 0.011356445029377937,
+      "base_ground_normal_n": 73.97894287109375,
+      "leg_ground_normal_n_lr": [
+        31.473833084106445,
+        0.0
+      ],
+      "both_ground_contact_fraction": 1.0,
+      "wheel_ground_normal_n_lr": [
+        35.483154296875,
+        14.397122383117676
+      ],
+      "chassis_and_running_gear_support_fraction": 1.0,
+      "both_ground_touched_during_fall": true,
+      "motor_effort_nm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "initial_external_hinge_gap_mm": [
+        0.0010132789611816406,
+        0.0042985654436051846,
+        0.004266627132892609,
+        0.002748779719695449
+      ],
+      "final_window_peak_hinge_gap_mm": [
+        0.005939034279435873,
+        0.004291534423828125,
+        0.0043023861944675446,
+        0.002769051119685173
+      ],
+      "final_window_peak_stop_force_n_lr": [
+        178.1608123779297,
+        0.0
+      ],
+      "wheel_x_body_m_lr": [
+        0.1170729547739029,
+        -0.3391542434692383
+      ],
+      "max_leg_motor_speed_rad_s": 0.0031328541226685047,
+      "source_pose": "right_rear/15"
+    },
+    "rear_pitched": {
+      "pose": "rear_pitched/03",
+      "position_m": [
+        -9.5367431640625e-06,
+        0.0,
+        0.21016106009483337
+      ],
+      "quaternion_wxyz": [
+        0.9890454411506653,
+        -1.5822651278085686e-07,
+        0.1476118564605713,
+        1.679868319115485e-06
+      ],
+      "joint_positions_rad": {
+        "LB_joint": 0.6213269829750061,
+        "LL_joint": 1.2562592029571533,
+        "RB_joint": -0.6213229298591614,
+        "RL_joint": -1.2562663555145264,
+        "LL1_joint": -0.528558075428009,
+        "RL1_joint": 0.5285660624504089,
+        "LL2_joint": 0.4221605062484741,
+        "RL2_joint": -0.4221731424331665,
+        "LL3_joint": -0.5285390019416809,
+        "RL3_joint": 0.5285525918006897,
+        "LL3_LS_closure": 0.5285581350326538,
+        "RL3_RS_closure": -0.5285652875900269,
+        "LW_joint": 0.00012826033344026655,
+        "RW_joint": -0.0001206536908284761
+      },
+      "root_speed_m_s": 0.11184392124414444,
+      "root_angular_speed_rad_s": 0.532111644744873,
+      "max_leg_motor_speed_rad_s": 0.4266848564147949,
+      "base_ground_normal_n": 93.45179748535156,
+      "leg_ground_normal_n_lr": [
+        0.0,
+        0.0
+      ],
+      "wheel_ground_normal_n_lr": [
+        0.0,
+        0.0
+      ],
+      "wheel_x_body_m_lr": [
+        -0.29177671670913696,
+        -0.29177436232566833
+      ],
+      "final_window_peak_hinge_gap_mm": [
+        0.006887948140501976,
+        0.003814813680946827,
+        0.0004470348358154297,
+        0.001918723457492888
+      ],
+      "motor_effort_nm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "sample_time_s": 0.015,
+      "score": 0.16294655203819275
+    },
+    "rear_pitched/01": {
+      "pose": "rear_pitched/09",
+      "position_m": [
+        -7.62939453125e-06,
+        0.0,
+        0.2101605385541916
+      ],
+      "quaternion_wxyz": [
+        0.989045262336731,
+        2.3427153550414914e-08,
+        0.14761245250701904,
+        1.7634849882597337e-06
+      ],
+      "joint_positions_rad": {
+        "LB_joint": 0.7313418984413147,
+        "LL_joint": 1.366241693496704,
+        "RB_joint": -0.7313399910926819,
+        "RL_joint": -1.3662452697753906,
+        "LL1_joint": -0.5285171270370483,
+        "RL1_joint": 0.5285238027572632,
+        "LL2_joint": 0.42214083671569824,
+        "RL2_joint": -0.4221470355987549,
+        "LL3_joint": -0.5285306572914124,
+        "RL3_joint": 0.5285362601280212,
+        "LL3_LS_closure": 0.528546154499054,
+        "RL3_RS_closure": -0.5285509824752808,
+        "LW_joint": 0.00012846248864661902,
+        "RW_joint": -0.000123340476420708
+      },
+      "root_speed_m_s": 0.11221902072429657,
+      "root_angular_speed_rad_s": 0.5338771343231201,
+      "max_leg_motor_speed_rad_s": 0.45264336466789246,
+      "base_ground_normal_n": 93.79801940917969,
+      "leg_ground_normal_n_lr": [
+        0.0,
+        0.0
+      ],
+      "wheel_ground_normal_n_lr": [
+        0.0,
+        0.0
+      ],
+      "wheel_x_body_m_lr": [
+        -0.310982882976532,
+        -0.310984343290329
+      ],
+      "final_window_peak_hinge_gap_mm": [
+        0.0009610960260033607,
+        0.00011920928955078125,
+        0.003826321102678776,
+        0.002132688881829381
+      ],
+      "motor_effort_nm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "sample_time_s": 0.015,
+      "score": 0.1639820635318756
+    },
+    "rear_pitched/02": {
+      "pose": "rear_pitched/02",
+      "position_m": [
+        0.0,
+        0.0,
+        0.17892742156982422
+      ],
+      "quaternion_wxyz": [
+        0.9969319701194763,
+        -9.352682184271544e-08,
+        0.07827343791723251,
+        1.0388976079411805e-07
+      ],
+      "joint_positions_rad": {
+        "LB_joint": 0.6213067173957825,
+        "LL_joint": 1.2563058137893677,
+        "RB_joint": -0.621304452419281,
+        "RL_joint": -1.2562596797943115,
+        "LL1_joint": -0.5286134481430054,
+        "RL1_joint": 0.5285657644271851,
+        "LL2_joint": 0.42220577597618103,
+        "RL2_joint": -0.4221876561641693,
+        "LL3_joint": -0.5285823941230774,
+        "RL3_joint": 0.5285775065422058,
+        "LL3_LS_closure": 0.5285741090774536,
+        "RL3_RS_closure": -0.5285933613777161,
+        "LW_joint": 9.304998820880428e-05,
+        "RW_joint": -8.521351992385462e-05
+      },
+      "root_speed_m_s": 0.11950745433568954,
+      "root_angular_speed_rad_s": 0.5036780834197998,
+      "max_leg_motor_speed_rad_s": 0.4110018014907837,
+      "base_ground_normal_n": 72.34269714355469,
+      "leg_ground_normal_n_lr": [
+        0.0,
+        0.0
+      ],
+      "wheel_ground_normal_n_lr": [
+        0.0,
+        0.0
+      ],
+      "wheel_x_body_m_lr": [
+        -0.2917795181274414,
+        -0.29177775979042053
+      ],
+      "final_window_peak_hinge_gap_mm": [
+        0.005418534390628338,
+        0.004294947721064091,
+        0.004271619953215122,
+        0.001913160551339388
+      ],
+      "motor_effort_nm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "sample_time_s": 0.015,
+      "score": 0.16802172362804413
+    },
+    "rear_pitched/03": {
+      "pose": "rear_pitched/08",
+      "position_m": [
+        0.0,
+        0.0,
+        0.17892713844776154
+      ],
+      "quaternion_wxyz": [
+        0.9969319105148315,
+        -3.4572988738545973e-07,
+        0.07827325910329819,
+        -2.4794780983938836e-07
+      ],
+      "joint_positions_rad": {
+        "LB_joint": 0.7313184142112732,
+        "LL_joint": 1.3662899732589722,
+        "RB_joint": -0.7313241362571716,
+        "RL_joint": -1.3662123680114746,
+        "LL1_joint": -0.5285809636116028,
+        "RL1_joint": 0.5285096764564514,
+        "LL2_joint": 0.4221939444541931,
+        "RL2_joint": -0.42213305830955505,
+        "LL3_joint": -0.5285777449607849,
+        "RL3_joint": 0.5285312533378601,
+        "LL3_LS_closure": 0.5285661816596985,
+        "RL3_RS_closure": -0.5285753607749939,
+        "LW_joint": 9.152442362392321e-05,
+        "RW_joint": -0.00010082282096846029
+      },
+      "root_speed_m_s": 0.11981777846813202,
+      "root_angular_speed_rad_s": 0.5049891471862793,
+      "max_leg_motor_speed_rad_s": 0.43074139952659607,
+      "base_ground_normal_n": 72.5624008178711,
+      "leg_ground_normal_n_lr": [
+        0.0,
+        0.0
+      ],
+      "wheel_ground_normal_n_lr": [
+        0.0,
+        0.0
+      ],
+      "wheel_x_body_m_lr": [
+        -0.3109847605228424,
+        -0.31098824739456177
+      ],
+      "final_window_peak_hinge_gap_mm": [
+        0.0019110703142359853,
+        0.003933906555175781,
+        0.0019157121423631907,
+        0.0021329489536583424
+      ],
+      "motor_effort_nm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "sample_time_s": 0.015,
+      "score": 0.1688317358493805
+    },
+    "rear_pitched/04": {
+      "pose": "rear_pitched/14",
+      "position_m": [
+        -1.9073486328125e-06,
+        0.0,
+        0.1789272576570511
+      ],
+      "quaternion_wxyz": [
+        0.9969321489334106,
+        -1.9429272413162835e-07,
+        0.07827150821685791,
+        -6.708960142987053e-08
+      ],
+      "joint_positions_rad": {
+        "LB_joint": 0.8013350367546082,
+        "LL_joint": 1.4362998008728027,
+        "RB_joint": -0.801328718662262,
+        "RL_joint": -1.4362894296646118,
+        "LL1_joint": -0.5285870432853699,
+        "RL1_joint": 0.5285722613334656,
+        "LL2_joint": 0.4221843481063843,
+        "RL2_joint": -0.42218637466430664,
+        "LL3_joint": -0.5285544395446777,
+        "RL3_joint": 0.5285673141479492,
+        "LL3_LS_closure": 0.5285407304763794,
+        "RL3_RS_closure": -0.528555154800415,
+        "LW_joint": 0.00010191796900471672,
+        "RW_joint": -9.379509720019996e-05
+      },
+      "root_speed_m_s": 0.12002180516719818,
+      "root_angular_speed_rad_s": 0.5058662295341492,
+      "max_leg_motor_speed_rad_s": 0.4438937306404114,
+      "base_ground_normal_n": 72.6924819946289,
+      "leg_ground_normal_n_lr": [
+        0.0,
+        0.0
+      ],
+      "wheel_ground_normal_n_lr": [
+        0.0,
+        0.0
+      ],
+      "wheel_x_body_m_lr": [
+        -0.32126477360725403,
+        -0.32126471400260925
+      ],
+      "final_window_peak_hinge_gap_mm": [
+        0.0009541398612782359,
+        0.0019082797225564718,
+        0.00017881393432617188,
+        0.00014901161193847656
+      ],
+      "motor_effort_nm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "sample_time_s": 0.015,
+      "score": 0.16936898231506348
+    },
+    "rear_pitched/05": {
+      "pose": "rear_pitched/04",
+      "position_m": [
+        -1.1444091796875e-05,
+        4.76837158203125e-06,
+        0.20495375990867615
+      ],
+      "quaternion_wxyz": [
+        0.9929852485656738,
+        0.03460826724767685,
+        0.11299161612987518,
+        -0.003951591439545155
+      ],
+      "joint_positions_rad": {
+        "LB_joint": 0.6213680505752563,
+        "LL_joint": 1.256242275238037,
+        "RB_joint": 0.6198197603225708,
+        "RL_joint": 1.129502296447754,
+        "LL1_joint": -0.5284964442253113,
+        "RL1_joint": -0.3694952130317688,
+        "LL2_joint": 0.4221208095550537,
+        "RL2_joint": 0.22933374345302582,
+        "LL3_joint": -0.5284927487373352,
+        "RL3_joint": -0.36953267455101013,
+        "LL3_LS_closure": 0.5284781455993652,
+        "RL3_RS_closure": 0.36952388286590576,
+        "LW_joint": 4.5638236770173535e-05,
+        "RW_joint": 0.00011354188609402627
+      },
+      "root_speed_m_s": 0.12350668758153915,
+      "root_angular_speed_rad_s": 0.4727635085582733,
+      "max_leg_motor_speed_rad_s": 0.7655789256095886,
+      "base_ground_normal_n": 64.33487701416016,
+      "leg_ground_normal_n_lr": [
+        0.0,
+        0.0
+      ],
+      "wheel_ground_normal_n_lr": [
+        0.0,
+        0.0
+      ],
+      "wheel_x_body_m_lr": [
+        -0.2917647659778595,
+        0.13649874925613403
+      ],
+      "final_window_peak_hinge_gap_mm": [
+        0.0009652457083575428,
+        0.003814813680946827,
+        0.007699287496507168,
+        2.9802322387695312e-05
+      ],
+      "motor_effort_nm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "sample_time_s": 0.015,
+      "score": 0.1766393482685089
+    },
+    "rear_pitched/06": {
+      "pose": "rear_pitched/10",
+      "position_m": [
+        -5.7220458984375e-06,
+        1.9073486328125e-06,
+        0.20495431125164032
+      ],
+      "quaternion_wxyz": [
+        0.9929859638214111,
+        0.03460555151104927,
+        0.11298598349094391,
+        -0.003950366750359535
+      ],
+      "joint_positions_rad": {
+        "LB_joint": 0.7313932180404663,
+        "LL_joint": 1.366220474243164,
+        "RB_joint": 0.619814395904541,
+        "RL_joint": 1.1294445991516113,
+        "LL1_joint": -0.5284523367881775,
+        "RL1_joint": -0.3694789409637451,
+        "LL2_joint": 0.4220876097679138,
+        "RL2_joint": 0.22934088110923767,
+        "LL3_joint": -0.5284661650657654,
+        "RL3_joint": -0.36949560046195984,
+        "LL3_LS_closure": 0.5284746289253235,
+        "RL3_RS_closure": 0.369502991437912,
+        "LW_joint": 4.493711094255559e-05,
+        "RW_joint": 0.00011824472312582657
+      },
+      "root_speed_m_s": 0.12367336452007294,
+      "root_angular_speed_rad_s": 0.47331756353378296,
+      "max_leg_motor_speed_rad_s": 0.7681740522384644,
+      "base_ground_normal_n": 64.15898895263672,
+      "leg_ground_normal_n_lr": [
+        0.0,
+        0.0
+      ],
+      "wheel_ground_normal_n_lr": [
+        0.0,
+        0.0
+      ],
+      "wheel_x_body_m_lr": [
+        -0.3109748065471649,
+        0.136497363448143
+      ],
+      "final_window_peak_hinge_gap_mm": [
+        0.0019094429444521666,
+        0.0027283472009003162,
+        0.002713811816647649,
+        0.0019075814634561539
+      ],
+      "motor_effort_nm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "sample_time_s": 0.015,
+      "score": 0.17690224945545197
+    },
+    "rear_pitched/07": {
+      "pose": "rear_pitched/15",
+      "position_m": [
+        -9.72747802734375e-05,
+        0.0,
+        0.20866093039512634
+      ],
+      "quaternion_wxyz": [
+        0.9895634055137634,
+        -3.291100028945948e-06,
+        0.14409828186035156,
+        2.695576404221356e-05
+      ],
+      "joint_positions_rad": {
+        "LB_joint": 0.807612419128418,
+        "LL_joint": 1.4408178329467773,
+        "RB_joint": -0.8075487613677979,
+        "RL_joint": -1.4409592151641846,
+        "LL1_joint": -0.5270457863807678,
+        "RL1_joint": 0.5272172093391418,
+        "LL2_joint": 0.4208846390247345,
+        "RL2_joint": -0.42104169726371765,
+        "LL3_joint": -0.5270339250564575,
+        "RL3_joint": 0.5272054672241211,
+        "LL3_LS_closure": 0.5270723104476929,
+        "RL3_RS_closure": -0.5271910429000854,
+        "LW_joint": 0.0024650627747178078,
+        "RW_joint": -0.002372982446104288
+      },
+      "root_speed_m_s": 0.18763789534568787,
+      "root_angular_speed_rad_s": 0.8894878625869751,
+      "max_leg_motor_speed_rad_s": 0.7812981605529785,
+      "base_ground_normal_n": 30.845069885253906,
+      "leg_ground_normal_n_lr": [
+        0.0,
+        0.0
+      ],
+      "wheel_ground_normal_n_lr": [
+        0.0,
+        0.0
+      ],
+      "wheel_x_body_m_lr": [
+        -0.3217967748641968,
+        -0.3218163251876831
+      ],
+      "final_window_peak_hinge_gap_mm": [
+        0.0037848949432373047,
+        0.005742189008742571,
+        0.0019094429444521666,
+        0.004294947721064091
+      ],
+      "motor_effort_nm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "sample_time_s": 0.025,
+      "score": 0.27442288398742676
+    },
+    "rear_pitched/08": {
+      "pose": "rear_pitched/21",
+      "position_m": [
+        -0.0001068115234375,
+        3.814697265625e-06,
+        0.20865772664546967
+      ],
+      "quaternion_wxyz": [
+        0.9895644783973694,
+        -3.0865660392009886e-06,
+        0.14409133791923523,
+        2.754551314865239e-05
+      ],
+      "joint_positions_rad": {
+        "LB_joint": 0.8778527975082397,
+        "LL_joint": 1.510774850845337,
+        "RB_joint": -0.877790093421936,
+        "RL_joint": -1.5107803344726562,
+        "LL1_joint": -0.5267991423606873,
+        "RL1_joint": 0.5268424153327942,
+        "LL2_joint": 0.42067670822143555,
+        "RL2_joint": -0.42072761058807373,
+        "LL3_joint": -0.5267714262008667,
+        "RL3_joint": 0.5268705487251282,
+        "LL3_LS_closure": 0.5267701745033264,
+        "RL3_RS_closure": -0.5269103050231934,
+        "LW_joint": 0.0025207779835909605,
+        "RW_joint": -0.0024497159756720066
+      },
+      "root_speed_m_s": 0.18803562223911285,
+      "root_angular_speed_rad_s": 0.8912757039070129,
+      "max_leg_motor_speed_rad_s": 0.810463547706604,
+      "base_ground_normal_n": 30.894596099853516,
+      "leg_ground_normal_n_lr": [
+        0.0,
+        0.0
+      ],
+      "wheel_ground_normal_n_lr": [
+        0.0,
+        0.0
+      ],
+      "wheel_x_body_m_lr": [
+        -0.3303396701812744,
+        -0.33035966753959656
+      ],
+      "final_window_peak_hinge_gap_mm": [
+        0.00505419634282589,
+        0.0042223697528243065,
+        0.001952450256794691,
+        0.0019353160168975592
+      ],
+      "motor_effort_nm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "sample_time_s": 0.025,
+      "score": 0.27554693818092346
+    },
+    "rear_pitched/09": {
+      "pose": "rear_pitched/20",
+      "position_m": [
+        -8.7738037109375e-05,
+        0.0,
+        0.17732243239879608
+      ],
+      "quaternion_wxyz": [
+        0.9971897006034851,
+        -1.002499971036741e-06,
+        0.07491765916347504,
+        2.5759920845302986e-06
+      ],
+      "joint_positions_rad": {
+        "LB_joint": 0.8774462938308716,
+        "LL_joint": 1.510975956916809,
+        "RB_joint": -0.877411961555481,
+        "RL_joint": -1.511054277420044,
+        "LL1_joint": -0.5273236036300659,
+        "RL1_joint": 0.5274261236190796,
+        "LL2_joint": 0.4211193025112152,
+        "RL2_joint": -0.42120441794395447,
+        "LL3_joint": -0.527313232421875,
+        "RL3_joint": 0.5274062752723694,
+        "LL3_LS_closure": 0.5273618698120117,
+        "RL3_RS_closure": -0.5274353623390198,
+        "LW_joint": 0.0019491052953526378,
+        "RW_joint": -0.0018938088323920965
+      },
+      "root_speed_m_s": 0.2004983127117157,
+      "root_angular_speed_rad_s": 0.8429125547409058,
+      "max_leg_motor_speed_rad_s": 0.7611562609672546,
+      "base_ground_normal_n": 23.990497589111328,
+      "leg_ground_normal_n_lr": [
+        0.0,
+        0.0
+      ],
+      "wheel_ground_normal_n_lr": [
+        0.0,
+        0.0
+      ],
+      "wheel_x_body_m_lr": [
+        -0.3304143249988556,
+        -0.3304279148578644
+      ],
+      "final_window_peak_hinge_gap_mm": [
+        0.005135693121701479,
+        0.003606081008911133,
+        0.0019983118399977684,
+        0.002841710578650236
+      ],
+      "motor_effort_nm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "sample_time_s": 0.025,
+      "score": 0.2831544280052185
+    },
+    "rear_pitched/10": {
+      "pose": "rear_pitched/16",
+      "position_m": [
+        -0.00011444091796875,
+        8.7738037109375e-05,
+        0.20330968499183655
+      ],
+      "quaternion_wxyz": [
+        0.9933525323867798,
+        0.0333443284034729,
+        0.1101088896393776,
+        -0.0038640524726361036
+      ],
+      "joint_positions_rad": {
+        "LB_joint": 0.8090234398841858,
+        "LL_joint": 1.4407105445861816,
+        "RB_joint": 0.6162128448486328,
+        "RL_joint": 1.1268893480300903,
+        "LL1_joint": -0.5257255434989929,
+        "RL1_joint": -0.3701935410499573,
+        "LL2_joint": 0.4197646975517273,
+        "RL2_joint": 0.2297050803899765,
+        "LL3_joint": -0.5256975889205933,
+        "RL3_joint": -0.3702068626880646,
+        "LL3_LS_closure": 0.5257051587104797,
+        "RL3_RS_closure": 0.3701774477958679,
+        "LW_joint": 0.0010040022898465395,
+        "RW_joint": -0.006308872718364
+      },
+      "root_speed_m_s": 0.2062491774559021,
+      "root_angular_speed_rad_s": 0.7921868562698364,
+      "max_leg_motor_speed_rad_s": 0.950299859046936,
+      "base_ground_normal_n": 21.501535415649414,
+      "leg_ground_normal_n_lr": [
+        0.0,
+        0.0
+      ],
+      "wheel_ground_normal_n_lr": [
+        0.0,
+        8.732756614685059
+      ],
+      "wheel_x_body_m_lr": [
+        -0.32169461250305176,
+        0.1359981894493103
+      ],
+      "final_window_peak_hinge_gap_mm": [
+        0.006590087898075581,
+        0.0038911225274205208,
+        0.0019493201980367303,
+        0.0038656953256577253
+      ],
+      "motor_effort_nm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "sample_time_s": 0.025,
+      "score": 0.28863009810447693
+    },
+    "rear_pitched/11": {
+      "pose": "rear_pitched/22",
+      "position_m": [
+        -0.000125885009765625,
+        9.1552734375e-05,
+        0.20330911874771118
+      ],
+      "quaternion_wxyz": [
+        0.9933531880378723,
+        0.03334108367562294,
+        0.11010570079088211,
+        -0.0038404627703130245
+      ],
+      "joint_positions_rad": {
+        "LB_joint": 0.8791399598121643,
+        "LL_joint": 1.5107978582382202,
+        "RB_joint": 0.6161654591560364,
+        "RL_joint": 1.1268863677978516,
+        "LL1_joint": -0.5256994366645813,
+        "RL1_joint": -0.3702051043510437,
+        "LL2_joint": 0.419741690158844,
+        "RL2_joint": 0.22969584167003632,
+        "LL3_joint": -0.5256718397140503,
+        "RL3_joint": -0.37023961544036865,
+        "LL3_LS_closure": 0.5256683230400085,
+        "RL3_RS_closure": 0.37020450830459595,
+        "LW_joint": 0.0009279102669097483,
+        "RW_joint": -0.0061791506595909595
+      },
+      "root_speed_m_s": 0.2063315212726593,
+      "root_angular_speed_rad_s": 0.7928659319877625,
+      "max_leg_motor_speed_rad_s": 0.9641214609146118,
+      "base_ground_normal_n": 21.496633529663086,
+      "leg_ground_normal_n_lr": [
+        0.0,
+        0.0
+      ],
+      "wheel_ground_normal_n_lr": [
+        0.0,
+        8.734527587890625
+      ],
+      "wheel_x_body_m_lr": [
+        -0.33025673031806946,
+        0.13598954677581787
+      ],
+      "final_window_peak_hinge_gap_mm": [
+        0.004952927120029926,
+        0.005747136659920216,
+        0.002750223036855459,
+        0.0020477036014199257
+      ],
+      "motor_effort_nm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "sample_time_s": 0.025,
+      "score": 0.28904321789741516
+    },
+    "underbody": {
+      "pose": "underbody/28",
+      "position_m": [
+        0.00252532958984375,
+        1.1444091796875e-05,
+        0.13975466787815094
+      ],
+      "quaternion_wxyz": [
+        1.0,
+        1.1308679859212134e-07,
+        3.711536749051447e-07,
+        -1.4824892787146382e-05
+      ],
+      "joint_positions_rad": {
+        "LB_joint": 1.1785069704055786,
+        "LL_joint": 0.6519182920455933,
+        "RB_joint": -1.1785080432891846,
+        "RL_joint": -0.6495992541313171,
+        "LL1_joint": 0.3805231750011444,
+        "RL1_joint": -0.3820260167121887,
+        "LL2_joint": -0.2344636619091034,
+        "RL2_joint": 0.23512451350688934,
+        "LL3_joint": 0.3805290162563324,
+        "RL3_joint": -0.38200557231903076,
+        "LL3_LS_closure": -0.38052573800086975,
+        "RL3_RS_closure": 0.3819955289363861,
+        "LW_joint": -0.0437740720808506,
+        "RW_joint": 0.036250028759241104
+      },
+      "root_speed_m_s": 2.8977169677091297e-06,
+      "root_angular_speed_rad_s": 4.625540896086022e-06,
+      "max_leg_motor_speed_rad_s": 0.013983437791466713,
+      "base_ground_normal_n": 125.27021026611328,
+      "leg_ground_normal_n_lr": [
+        0.0,
+        0.0
+      ],
+      "wheel_ground_normal_n_lr": [
+        15.102677345275879,
+        15.11382007598877
+      ],
+      "wheel_x_body_m_lr": [
+        -0.15151305496692657,
+        -0.1511434018611908
+      ],
+      "final_window_peak_hinge_gap_mm": [
+        0.0043150633573532104,
+        0.004306409507989883,
+        0.004308497533202171,
+        0.003878454677760601
+      ],
+      "motor_effort_nm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "sample_time_s": 0.195,
+      "score": 0.00028293649666011333
+    },
+    "underbody/01": {
+      "pose": "underbody/30",
+      "position_m": [
+        0.00598907470703125,
+        -7.62939453125e-06,
+        0.13974837958812714
+      ],
+      "quaternion_wxyz": [
+        1.0,
+        -3.206146459433512e-08,
+        4.742399823953747e-07,
+        -0.00015344121493399143
+      ],
+      "joint_positions_rad": {
+        "LB_joint": 1.1779718399047852,
+        "LL_joint": 0.6899285912513733,
+        "RB_joint": -1.178014874458313,
+        "RL_joint": -0.6882114410400391,
+        "LL1_joint": 0.35531607270240784,
+        "RL1_joint": -0.3564760684967041,
+        "LL2_joint": -0.2225971221923828,
+        "RL2_joint": 0.2231413871049881,
+        "LL3_joint": 0.35532572865486145,
+        "RL3_joint": -0.35647448897361755,
+        "LL3_LS_closure": -0.35532721877098083,
+        "RL3_RS_closure": 0.3564613163471222,
+        "LW_joint": -0.05818041041493416,
+        "RW_joint": 0.0540967732667923
+      },
+      "root_speed_m_s": 1.1018136319762561e-05,
+      "root_angular_speed_rad_s": 8.96461551747052e-06,
+      "max_leg_motor_speed_rad_s": 0.08383822441101074,
+      "base_ground_normal_n": 127.27872467041016,
+      "leg_ground_normal_n_lr": [
+        0.0,
+        0.0
+      ],
+      "wheel_ground_normal_n_lr": [
+        14.885671615600586,
+        14.910533905029297
+      ],
+      "wheel_x_body_m_lr": [
+        -0.15775924921035767,
+        -0.15747800469398499
+      ],
+      "final_window_peak_hinge_gap_mm": [
+        0.0010084464447572827,
+        0.002279244363307953,
+        0.0019078725017607212,
+        0.0021492827218025923
+      ],
+      "motor_effort_nm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "sample_time_s": 0.145,
+      "score": 0.0016884998185560107
+    },
+    "underbody/02": {
+      "pose": "underbody/31",
+      "position_m": [
+        -0.000110626220703125,
+        1.9073486328125e-06,
+        0.13974624872207642
+      ],
+      "quaternion_wxyz": [
+        1.0,
+        4.51253399091911e-08,
+        3.1356478302768664e-07,
+        7.694284676063035e-08
+      ],
+      "joint_positions_rad": {
+        "LB_joint": 1.1782108545303345,
+        "LL_joint": 0.6795394420623779,
+        "RB_joint": -1.1782147884368896,
+        "RL_joint": -0.6794829368591309,
+        "LL1_joint": 0.3623136281967163,
+        "RL1_joint": -0.3623523712158203,
+        "LL2_joint": -0.22593946754932404,
+        "RL2_joint": 0.22599326074123383,
+        "LL3_joint": 0.3622971177101135,
+        "RL3_joint": -0.36237841844558716,
+        "LL3_LS_closure": -0.3622666597366333,
+        "RL3_RS_closure": 0.3623746335506439,
+        "LW_joint": 0.0291738398373127,
+        "RW_joint": -0.029991457238793373
+      },
+      "root_speed_m_s": 7.946227015054319e-06,
+      "root_angular_speed_rad_s": 4.738699135486968e-05,
+      "max_leg_motor_speed_rad_s": 0.08540374785661697,
+      "base_ground_normal_n": 125.91024780273438,
+      "leg_ground_normal_n_lr": [
+        0.0,
+        0.0
+      ],
+      "wheel_ground_normal_n_lr": [
+        14.790938377380371,
+        14.79967212677002
+      ],
+      "wheel_x_body_m_lr": [
+        -0.1560477316379547,
+        -0.15602491796016693
+      ],
+      "final_window_peak_hinge_gap_mm": [
+        0.005406637210398912,
+        0.004285321105271578,
+        0.00014901161193847656,
+        0.0019157121423631907
+      ],
+      "motor_effort_nm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "sample_time_s": 0.065,
+      "score": 0.0017198121640831232
+    },
+    "underbody/03": {
+      "pose": "underbody/29",
+      "position_m": [
+        -0.007166862487792969,
+        -3.62396240234375e-05,
+        0.13974912464618683
+      ],
+      "quaternion_wxyz": [
+        1.0,
+        -1.844240671289299e-08,
+        6.019310490046337e-07,
+        -3.011415719811339e-05
+      ],
+      "joint_positions_rad": {
+        "LB_joint": 1.1784614324569702,
+        "LL_joint": 0.6408496499061584,
+        "RB_joint": -1.1784467697143555,
+        "RL_joint": -0.6385455131530762,
+        "LL1_joint": 0.3876540958881378,
+        "RL1_joint": -0.38912853598594666,
+        "LL2_joint": -0.23770208656787872,
+        "RL2_joint": 0.2383539229631424,
+        "LL3_joint": 0.38766202330589294,
+        "RL3_joint": -0.3891289234161377,
+        "LL3_LS_closure": -0.38765496015548706,
+        "RL3_RS_closure": 0.3891392946243286,
+        "LW_joint": -0.00012025491741951555,
+        "RW_joint": -0.006139101926237345
+      },
+      "root_speed_m_s": 3.063594022023608e-06,
+      "root_angular_speed_rad_s": 2.2122378140920773e-05,
+      "max_leg_motor_speed_rad_s": 0.09562922269105911,
+      "base_ground_normal_n": 124.60284423828125,
+      "leg_ground_normal_n_lr": [
+        0.0,
+        0.0
+      ],
+      "wheel_ground_normal_n_lr": [
+        15.435114860534668,
+        15.439443588256836
+      ],
+      "wheel_x_body_m_lr": [
+        -0.1497270166873932,
+        -0.1493515968322754
+      ],
+      "final_window_peak_hinge_gap_mm": [
+        0.002750223036855459,
+        0.0019304914167150855,
+        0.0019353160168975592,
+        0.0019204007694497705
+      ],
+      "motor_effort_nm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "sample_time_s": 0.145,
+      "score": 0.001917417743243277
+    },
+    "underbody/04": {
+      "pose": "underbody/41",
+      "position_m": [
+        -0.005654335021972656,
+        5.7220458984375e-06,
+        0.13974890112876892
+      ],
+      "quaternion_wxyz": [
+        1.0000001192092896,
+        2.1423710450108047e-07,
+        -2.077164396041553e-07,
+        -1.0525015568418894e-05
+      ],
+      "joint_positions_rad": {
+        "LB_joint": 1.174999475479126,
+        "LL_joint": 0.7508002519607544,
+        "RB_joint": -1.1751246452331543,
+        "RL_joint": -0.7490045428276062,
+        "LL1_joint": 0.312503844499588,
+        "RL1_joint": -0.3138121962547302,
+        "LL2_joint": -0.20080865919589996,
+        "RL2_joint": 0.20151659846305847,
+        "LL3_joint": 0.31250569224357605,
+        "RL3_joint": -0.3138292133808136,
+        "LL3_LS_closure": -0.31251075863838196,
+        "RL3_RS_closure": 0.31383514404296875,
+        "LW_joint": 0.24198323488235474,
+        "RW_joint": -0.24975328147411346
+      },
+      "root_speed_m_s": 1.670120400376618e-05,
+      "root_angular_speed_rad_s": 2.6516643629292957e-05,
+      "max_leg_motor_speed_rad_s": 0.10046851634979248,
+      "base_ground_normal_n": 126.80278778076172,
+      "leg_ground_normal_n_lr": [
+        0.0,
+        0.0
+      ],
+      "wheel_ground_normal_n_lr": [
+        14.693659782409668,
+        14.710408210754395
+      ],
+      "wheel_x_body_m_lr": [
+        -0.1681366115808487,
+        -0.1678212583065033
+      ],
+      "final_window_peak_hinge_gap_mm": [
+        0.0002384185791015625,
+        0.0019734897650778294,
+        0.002704345155507326,
+        0.0019304914167150855
+      ],
+      "motor_effort_nm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "sample_time_s": 0.17,
+      "score": 0.0020281928591430187
+    },
+    "underbody/05": {
+      "pose": "underbody/32",
+      "position_m": [
+        -0.0065822601318359375,
+        0.0,
+        0.13974875211715698
+      ],
+      "quaternion_wxyz": [
+        1.0,
+        2.543777952723758e-07,
+        -3.933769932018549e-08,
+        -9.91364231595071e-06
+      ],
+      "joint_positions_rad": {
+        "LB_joint": 1.178455114364624,
+        "LL_joint": 0.6621163487434387,
+        "RB_joint": -1.1784769296646118,
+        "RL_joint": -0.660717785358429,
+        "LL1_joint": 0.3738691806793213,
+        "RL1_joint": -0.3747882544994354,
+        "LL2_joint": -0.23140019178390503,
+        "RL2_joint": 0.2318238914012909,
+        "LL3_joint": 0.37387555837631226,
+        "RL3_joint": -0.3747963011264801,
+        "LL3_LS_closure": -0.37385231256484985,
+        "RL3_RS_closure": 0.37481072545051575,
+        "LW_joint": 0.10441075265407562,
+        "RW_joint": -0.11021869629621506
+      },
+      "root_speed_m_s": 4.439268195710611e-06,
+      "root_angular_speed_rad_s": 2.1375210053520277e-05,
+      "max_leg_motor_speed_rad_s": 0.10942655056715012,
+      "base_ground_normal_n": 125.783935546875,
+      "leg_ground_normal_n_lr": [
+        0.0,
+        0.0
+      ],
+      "wheel_ground_normal_n_lr": [
+        14.854316711425781,
+        14.855779647827148
+      ],
+      "wheel_x_body_m_lr": [
+        -0.15317697823047638,
+        -0.15293654799461365
+      ],
+      "final_window_peak_hinge_gap_mm": [
+        0.003844384104013443,
+        0.004060559440404177,
+        0.003908111713826656,
+        0.0002980232238769531
+      ],
+      "motor_effort_nm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "sample_time_s": 0.155,
+      "score": 0.0021946802735328674
+    },
+    "underbody/06": {
+      "pose": "underbody/34",
+      "position_m": [
+        -6.4849853515625e-05,
+        0.0,
+        0.1397574096918106
+      ],
+      "quaternion_wxyz": [
+        1.0000001192092896,
+        -4.772774886419029e-08,
+        2.872408515486313e-07,
+        -7.206876517784622e-08
+      ],
+      "joint_positions_rad": {
+        "LB_joint": 1.1757487058639526,
+        "LL_joint": 0.7393103837966919,
+        "RB_joint": -1.1757582426071167,
+        "RL_joint": -0.739091157913208,
+        "LL1_joint": 0.3208087384700775,
+        "RL1_joint": -0.3209644556045532,
+        "LL2_joint": -0.20520487427711487,
+        "RL2_joint": 0.20525507628917694,
+        "LL3_joint": 0.32084232568740845,
+        "RL3_joint": -0.320968896150589,
+        "LL3_LS_closure": -0.32086458802223206,
+        "RL3_RS_closure": 0.32098889350891113,
+        "LW_joint": 0.025010565295815468,
+        "RW_joint": -0.026046114042401314
+      },
+      "root_speed_m_s": 6.950849638087675e-06,
+      "root_angular_speed_rad_s": 4.238166366121732e-05,
+      "max_leg_motor_speed_rad_s": 0.1668420284986496,
+      "base_ground_normal_n": 128.7390594482422,
+      "leg_ground_normal_n_lr": [
+        0.0,
+        0.0
+      ],
+      "wheel_ground_normal_n_lr": [
+        14.404499053955078,
+        14.416975021362305
+      ],
+      "wheel_x_body_m_lr": [
+        -0.1661376804113388,
+        -0.16609947383403778
+      ],
+      "final_window_peak_hinge_gap_mm": [
+        0.005395537242293358,
+        0.004275361075997353,
+        0.00014901161193847656,
+        0.007864256389439106
+      ],
+      "motor_effort_nm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "sample_time_s": 0.07,
+      "score": 0.003347181947901845
+    },
+    "underbody/07": {
+      "pose": "underbody/38",
+      "position_m": [
+        -0.005303382873535156,
+        5.7220458984375e-06,
+        0.13974866271018982
+      ],
+      "quaternion_wxyz": [
+        1.0000001192092896,
+        3.5073659887530084e-07,
+        2.590324470475025e-07,
+        -2.9398901460808702e-05
+      ],
+      "joint_positions_rad": {
+        "LB_joint": 1.1641093492507935,
+        "LL_joint": 0.8522132039070129,
+        "RB_joint": -1.1652157306671143,
+        "RL_joint": -0.8443795442581177,
+        "LL1_joint": 0.23424051702022552,
+        "RL1_joint": -0.24060383439064026,
+        "LL2_joint": -0.1565876603126526,
+        "RL2_joint": 0.16037943959236145,
+        "LL3_joint": 0.23424525558948517,
+        "RL3_joint": -0.2406163364648819,
+        "LL3_LS_closure": -0.2342565655708313,
+        "RL3_RS_closure": 0.24061980843544006,
+        "LW_joint": 1.9388127326965332,
+        "RW_joint": -1.943009853363037
+      },
+      "root_speed_m_s": 3.670339356176555e-05,
+      "root_angular_speed_rad_s": 1.2607380085682962e-05,
+      "max_leg_motor_speed_rad_s": 0.22200055420398712,
+      "base_ground_normal_n": 126.31539154052734,
+      "leg_ground_normal_n_lr": [
+        0.0,
+        0.0
+      ],
+      "wheel_ground_normal_n_lr": [
+        14.886871337890625,
+        14.61225700378418
+      ],
+      "wheel_x_body_m_lr": [
+        -0.18646419048309326,
+        -0.1850031614303589
+      ],
+      "final_window_peak_hinge_gap_mm": [
+        0.0019462993368506432,
+        0.002172914333641529,
+        0.0009610960260033607,
+        0.001918723457492888
+      ],
+      "motor_effort_nm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "sample_time_s": 0.245,
+      "score": 0.0044777230359613895
+    },
+    "underbody/08": {
+      "pose": "underbody/33",
+      "position_m": [
+        0.00644683837890625,
+        -7.62939453125e-06,
+        0.13975460827350616
+      ],
+      "quaternion_wxyz": [
+        1.0000001192092896,
+        -1.0808150818775175e-08,
+        2.0094992692065716e-07,
+        -0.00014244313933886588
+      ],
+      "joint_positions_rad": {
+        "LB_joint": 1.1741327047348022,
+        "LL_joint": 0.7622378468513489,
+        "RB_joint": -1.1742689609527588,
+        "RL_joint": -0.7607585191726685,
+        "LL1_joint": 0.3041103482246399,
+        "RL1_joint": -0.3052157461643219,
+        "LL2_joint": -0.1963243931531906,
+        "RL2_joint": 0.19691330194473267,
+        "LL3_joint": 0.30410462617874146,
+        "RL3_joint": -0.305212140083313,
+        "LL3_LS_closure": -0.30404457449913025,
+        "RL3_RS_closure": 0.3052522838115692,
+        "LW_joint": -0.10123439133167267,
+        "RW_joint": 0.0971696674823761
+      },
+      "root_speed_m_s": 1.7465794371673837e-05,
+      "root_angular_speed_rad_s": 1.1648269719444215e-05,
+      "max_leg_motor_speed_rad_s": 0.2577333152294159,
+      "base_ground_normal_n": 126.44871520996094,
+      "leg_ground_normal_n_lr": [
+        0.0,
+        0.0
+      ],
+      "wheel_ground_normal_n_lr": [
+        14.686419486999512,
+        14.692476272583008
+      ],
+      "wheel_x_body_m_lr": [
+        -0.17015781998634338,
+        -0.16986903548240662
+      ],
+      "final_window_peak_hinge_gap_mm": [
+        0.005458952393382788,
+        0.008544955402612686,
+        5.9604644775390625e-05,
+        0.0038165594451129436
+      ],
+      "motor_effort_nm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "sample_time_s": 0.145,
+      "score": 0.005173063836991787
+    },
+    "underbody/09": {
+      "pose": "underbody/35",
+      "position_m": [
+        -0.0063228607177734375,
+        0.0,
+        0.13974972069263458
+      ],
+      "quaternion_wxyz": [
+        1.0000001192092896,
+        2.347216252474027e-07,
+        -9.129799138918315e-08,
+        -1.3062809557595756e-05
+      ],
+      "joint_positions_rad": {
+        "LB_joint": 1.1764905452728271,
+        "LL_joint": 0.7265725135803223,
+        "RB_joint": -1.1765671968460083,
+        "RL_joint": -0.7252834439277649,
+        "LL1_joint": 0.3298993408679962,
+        "RL1_joint": -0.3308151662349701,
+        "LL2_joint": -0.20987601578235626,
+        "RL2_joint": 0.2103455513715744,
+        "LL3_joint": 0.3299030661582947,
+        "RL3_joint": -0.33081483840942383,
+        "LL3_LS_closure": -0.3298971354961395,
+        "RL3_RS_closure": 0.33082249760627747,
+        "LW_joint": 0.08464997261762619,
+        "RW_joint": -0.09043241292238235
+      },
+      "root_speed_m_s": 2.3220958610181697e-05,
+      "root_angular_speed_rad_s": 7.335651753237471e-05,
+      "max_leg_motor_speed_rad_s": 0.2674751877784729,
+      "base_ground_normal_n": 125.1785659790039,
+      "leg_ground_normal_n_lr": [
+        0.0,
+        0.0
+      ],
+      "wheel_ground_normal_n_lr": [
+        15.093870162963867,
+        15.11938762664795
+      ],
+      "wheel_x_body_m_lr": [
+        -0.1639530211687088,
+        -0.16372890770435333
+      ],
+      "final_window_peak_hinge_gap_mm": [
+        0.0019221920520067215,
+        0.007747686933726072,
+        0.0038896596524864435,
+        0.004296731203794479
+      ],
+      "motor_effort_nm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "sample_time_s": 0.15,
+      "score": 0.005378593225032091
+    },
+    "underbody/10": {
+      "pose": "underbody/40",
+      "position_m": [
+        -0.000492095947265625,
+        4.291534423828125e-06,
+        0.13975514471530914
+      ],
+      "quaternion_wxyz": [
+        1.0000001192092896,
+        -3.75655062612168e-09,
+        1.8452034566962539e-07,
+        7.33848810341442e-06
+      ],
+      "joint_positions_rad": {
+        "LB_joint": 1.171263337135315,
+        "LL_joint": 0.7940905094146729,
+        "RB_joint": -1.1713117361068726,
+        "RL_joint": -0.7936434149742126,
+        "LL1_joint": 0.28017470240592957,
+        "RL1_joint": -0.2805202901363373,
+        "LL2_joint": -0.18319657444953918,
+        "RL2_joint": 0.18339060246944427,
+        "LL3_joint": 0.28019294142723083,
+        "RL3_joint": -0.28054279088974,
+        "LL3_LS_closure": -0.2801775634288788,
+        "RL3_RS_closure": 0.2805528938770294,
+        "LW_joint": 0.12462034076452255,
+        "RW_joint": -0.12810596823692322
+      },
+      "root_speed_m_s": 4.6721892431378365e-05,
+      "root_angular_speed_rad_s": 8.796884503681213e-05,
+      "max_leg_motor_speed_rad_s": 0.2888471186161041,
+      "base_ground_normal_n": 131.89749145507812,
+      "leg_ground_normal_n_lr": [
+        0.0,
+        0.0
+      ],
+      "wheel_ground_normal_n_lr": [
+        14.233735084533691,
+        14.199969291687012
+      ],
+      "wheel_x_body_m_lr": [
+        -0.1758122444152832,
+        -0.17572329938411713
+      ],
+      "final_window_peak_hinge_gap_mm": [
+        0.003814813680946827,
+        0.007629627361893654,
+        0.0038147263694554567,
+        0.003819612553343177
+      ],
+      "motor_effort_nm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "sample_time_s": 0.13,
+      "score": 0.005830701440572739
+    },
+    "underbody/11": {
+      "pose": "underbody/37",
+      "position_m": [
+        -0.00030231475830078125,
+        -7.62939453125e-06,
+        0.13974809646606445
+      ],
+      "quaternion_wxyz": [
+        1.0,
+        2.464080495201415e-08,
+        6.579228966074879e-07,
+        3.1011106784717413e-06
+      ],
+      "joint_positions_rad": {
+        "LB_joint": 1.1656668186187744,
+        "LL_joint": 0.8411030173301697,
+        "RB_joint": -1.1656990051269531,
+        "RL_joint": -0.8408785462379456,
+        "LL1_joint": 0.24324829876422882,
+        "RL1_joint": -0.2434248924255371,
+        "LL2_joint": -0.1619332879781723,
+        "RL2_joint": 0.1620299071073532,
+        "LL3_joint": 0.2432485967874527,
+        "RL3_joint": -0.24343201518058777,
+        "LL3_LS_closure": -0.24324405193328857,
+        "RL3_RS_closure": 0.24343207478523254,
+        "LW_joint": 1.0944552421569824,
+        "RW_joint": -1.1264183521270752
+      },
+      "root_speed_m_s": 1.2860019523941446e-05,
+      "root_angular_speed_rad_s": 3.220708458684385e-05,
+      "max_leg_motor_speed_rad_s": 0.3893435001373291,
+      "base_ground_normal_n": 126.32963562011719,
+      "leg_ground_normal_n_lr": [
+        0.0,
+        0.0
+      ],
+      "wheel_ground_normal_n_lr": [
+        14.561737060546875,
+        14.96753978729248
+      ],
+      "wheel_x_body_m_lr": [
+        -0.1843961924314499,
+        -0.18435312807559967
+      ],
+      "final_window_peak_hinge_gap_mm": [
+        0.003820397425442934,
+        0.0019405866041779518,
+        0.004348714370280504,
+        0.0002384185791015625
+      ],
+      "motor_effort_nm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "sample_time_s": 0.185,
+      "score": 0.007802306674420834
+    },
+    "underbody_pitched": {
+      "pose": "underbody_pitched/11",
+      "position_m": [
+        -0.009639739990234375,
+        -5.7220458984375e-05,
+        0.17076358199119568
+      ],
+      "quaternion_wxyz": [
+        0.9981184005737305,
+        8.65785259520635e-05,
+        0.06129937246441841,
+        -0.0014338509645313025
+      ],
+      "joint_positions_rad": {
+        "LB_joint": -0.6185505390167236,
+        "LL_joint": -1.1744747161865234,
+        "RB_joint": 0.618548572063446,
+        "RL_joint": 1.1744362115859985,
+        "LL1_joint": 0.3993915319442749,
+        "RL1_joint": -0.3993750214576721,
+        "LL2_joint": -0.2428625226020813,
+        "RL2_joint": 0.24286240339279175,
+        "LL3_joint": 0.3994157612323761,
+        "RL3_joint": -0.39937135577201843,
+        "LL3_LS_closure": -0.39937204122543335,
+        "RL3_RS_closure": 0.3993506133556366,
+        "LW_joint": 0.018224652856588364,
+        "RW_joint": -0.19762304425239563
+      },
+      "root_speed_m_s": 0.0002615856355987489,
+      "root_angular_speed_rad_s": 0.0013473762664943933,
+      "max_leg_motor_speed_rad_s": 0.01193845085799694,
+      "base_ground_normal_n": 25.357898712158203,
+      "leg_ground_normal_n_lr": [
+        26.011592864990234,
+        41.59428787231445
+      ],
+      "wheel_ground_normal_n_lr": [
+        31.9400634765625,
+        31.736787796020508
+      ],
+      "wheel_x_body_m_lr": [
+        0.13463516533374786,
+        0.134635329246521
+      ],
+      "final_window_peak_hinge_gap_mm": [
+        0.0019205749267712235,
+        0.0021420419216156006,
+        0.0010695930104702711,
+        0.0009991559199988842
+      ],
+      "motor_effort_nm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "sample_time_s": 0.85,
+      "score": 0.0006081447936594486
+    },
+    "underbody_pitched/01": {
+      "pose": "underbody_pitched/03",
+      "position_m": [
+        0.011600494384765625,
+        0.0007238388061523438,
+        0.1707633137702942
+      ],
+      "quaternion_wxyz": [
+        0.9981050491333008,
+        0.00032654363894835114,
+        0.061302755028009415,
+        -0.005316289607435465
+      ],
+      "joint_positions_rad": {
+        "LB_joint": -0.6185891628265381,
+        "LL_joint": -1.1744425296783447,
+        "RB_joint": 0.6185917854309082,
+        "RL_joint": 1.1744384765625,
+        "LL1_joint": 0.3993328809738159,
+        "RL1_joint": -0.39934056997299194,
+        "LL2_joint": -0.2428244799375534,
+        "RL2_joint": 0.24283388257026672,
+        "LL3_joint": 0.39934900403022766,
+        "RL3_joint": -0.39934322237968445,
+        "LL3_LS_closure": -0.39933091402053833,
+        "RL3_RS_closure": 0.39932727813720703,
+        "LW_joint": -0.26342490315437317,
+        "RW_joint": 0.26372000575065613
+      },
+      "root_speed_m_s": 0.0005987857584841549,
+      "root_angular_speed_rad_s": 0.0021480144932866096,
+      "max_leg_motor_speed_rad_s": 0.004611106589436531,
+      "base_ground_normal_n": 25.494176864624023,
+      "leg_ground_normal_n_lr": [
+        34.99628448486328,
+        34.05854034423828
+      ],
+      "wheel_ground_normal_n_lr": [
+        29.692272186279297,
+        31.100250244140625
+      ],
+      "wheel_x_body_m_lr": [
+        0.13464432954788208,
+        0.13464270532131195
+      ],
+      "final_window_peak_hinge_gap_mm": [
+        0.0023690296802669764,
+        0.0011573128867894411,
+        0.00024586915969848633,
+        0.0019110703142359853
+      ],
+      "motor_effort_nm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "sample_time_s": 0.775,
+      "score": 0.0008628490613773465
+    },
+    "underbody_pitched/02": {
+      "pose": "underbody_pitched/13",
+      "position_m": [
+        -0.012530326843261719,
+        0.0005574226379394531,
+        0.17075921595096588
+      ],
+      "quaternion_wxyz": [
+        0.9981200098991394,
+        -4.913247539661825e-05,
+        -0.06128473952412605,
+        -0.0007965740514919162
+      ],
+      "joint_positions_rad": {
+        "LB_joint": -0.3731529712677002,
+        "LL_joint": -0.929166853427887,
+        "RB_joint": 0.3731527030467987,
+        "RL_joint": 0.92914879322052,
+        "LL1_joint": 0.3994414508342743,
+        "RL1_joint": -0.39943358302116394,
+        "LL2_joint": -0.2428855299949646,
+        "RL2_joint": 0.24288493394851685,
+        "LL3_joint": 0.39948391914367676,
+        "RL3_joint": -0.3994714617729187,
+        "LL3_LS_closure": -0.3994201421737671,
+        "RL3_RS_closure": 0.3994167745113373,
+        "LW_joint": 1.3529372215270996,
+        "RW_joint": -1.3085627555847168
+      },
+      "root_speed_m_s": 0.0006290848250500858,
+      "root_angular_speed_rad_s": 0.0022120927460491657,
+      "max_leg_motor_speed_rad_s": 0.006789625156670809,
+      "base_ground_normal_n": 20.376800537109375,
+      "leg_ground_normal_n_lr": [
+        26.21907615661621,
+        26.26092529296875
+      ],
+      "wheel_ground_normal_n_lr": [
+        41.240482330322266,
+        42.15576171875
+      ],
+      "wheel_x_body_m_lr": [
+        0.1015324518084526,
+        0.10153143107891083
+      ],
+      "final_window_peak_hinge_gap_mm": [
+        0.004474255722016096,
+        0.00422291224822402,
+        0.001125037670135498,
+        0.0015446258476004004
+      ],
+      "motor_effort_nm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "sample_time_s": 0.58,
+      "score": 0.000941844773478806
+    },
+    "underbody_pitched/03": {
+      "pose": "underbody_pitched/05",
+      "position_m": [
+        -7.62939453125e-05,
+        7.343292236328125e-05,
+        0.17076437175273895
+      ],
+      "quaternion_wxyz": [
+        0.998119592666626,
+        1.3619489436678123e-05,
+        0.06129787117242813,
+        -0.00022534253366757184
+      ],
+      "joint_positions_rad": {
+        "LB_joint": -0.6185343861579895,
+        "LL_joint": -1.174410104751587,
+        "RB_joint": 0.618541955947876,
+        "RL_joint": 1.1744405031204224,
+        "LL1_joint": 0.39935725927352905,
+        "RL1_joint": -0.39937537908554077,
+        "LL2_joint": -0.24284622073173523,
+        "RL2_joint": 0.2428538203239441,
+        "LL3_joint": 0.3993377089500427,
+        "RL3_joint": -0.39937329292297363,
+        "LL3_LS_closure": -0.3993414342403412,
+        "RL3_RS_closure": 0.39935797452926636,
+        "LW_joint": 0.0006875683320686221,
+        "RW_joint": -0.0005518680554814637
+      },
+      "root_speed_m_s": 0.001299724681302905,
+      "root_angular_speed_rad_s": 0.004254440777003765,
+      "max_leg_motor_speed_rad_s": 0.015249038115143776,
+      "base_ground_normal_n": 25.72208595275879,
+      "leg_ground_normal_n_lr": [
+        42.09365463256836,
+        22.465770721435547
+      ],
+      "wheel_ground_normal_n_lr": [
+        33.64983367919922,
+        33.04804992675781
+      ],
+      "wheel_x_body_m_lr": [
+        0.1346369981765747,
+        0.13463447988033295
+      ],
+      "final_window_peak_hinge_gap_mm": [
+        0.0028363047167658806,
+        0.004065015818923712,
+        0.002135809976607561,
+        0.00043958425521850586
+      ],
+      "motor_effort_nm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "sample_time_s": 0.77,
+      "score": 0.0019450606778264046
+    },
+    "underbody_pitched/04": {
+      "pose": "underbody_pitched/18",
+      "position_m": [
+        -0.004487037658691406,
+        -9.632110595703125e-05,
+        0.1707565039396286
+      ],
+      "quaternion_wxyz": [
+        0.9981204867362976,
+        4.327498027123511e-05,
+        -0.061279501765966415,
+        0.0007186267175711691
+      ],
+      "joint_positions_rad": {
+        "LB_joint": -0.3731473386287689,
+        "LL_joint": -0.929212212562561,
+        "RB_joint": 0.37314316630363464,
+        "RL_joint": 0.929228663444519,
+        "LL1_joint": 0.3994798958301544,
+        "RL1_joint": -0.3994898796081543,
+        "LL2_joint": -0.24290679395198822,
+        "RL2_joint": 0.2429092973470688,
+        "LL3_joint": 0.3995289206504822,
+        "RL3_joint": -0.39954689145088196,
+        "LL3_LS_closure": -0.39945071935653687,
+        "RL3_RS_closure": 0.3994593024253845,
+        "LW_joint": 1.4376059770584106,
+        "RW_joint": -1.4724245071411133
+      },
+      "root_speed_m_s": 0.0013342793099582195,
+      "root_angular_speed_rad_s": 0.005895168986171484,
+      "max_leg_motor_speed_rad_s": 0.022597627714276314,
+      "base_ground_normal_n": 21.851882934570312,
+      "leg_ground_normal_n_lr": [
+        26.110017776489258,
+        28.445348739624023
+      ],
+      "wheel_ground_normal_n_lr": [
+        38.763099670410156,
+        42.28657913208008
+      ],
+      "wheel_x_body_m_lr": [
+        0.10152984410524368,
+        0.10152969509363174
+      ],
+      "final_window_peak_hinge_gap_mm": [
+        0.0060296617448329926,
+        0.004942101426422596,
+        0.002457743277773261,
+        0.0017755689332261682
+      ],
+      "motor_effort_nm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "sample_time_s": 0.705,
+      "score": 0.002257845364511013
+    },
+    "underbody_pitched/05": {
+      "pose": "underbody_pitched/09",
+      "position_m": [
+        -0.006328582763671875,
+        -0.00048351287841796875,
+        0.17075742781162262
+      ],
+      "quaternion_wxyz": [
+        0.9981191158294678,
+        3.3899170375661924e-05,
+        0.061301469802856445,
+        -0.0005546605680137873
+      ],
+      "joint_positions_rad": {
+        "LB_joint": -0.6185485124588013,
+        "LL_joint": -1.174330472946167,
+        "RB_joint": 0.6185613870620728,
+        "RL_joint": 1.1744215488433838,
+        "LL1_joint": 0.3993346393108368,
+        "RL1_joint": -0.3993617594242096,
+        "LL2_joint": -0.24286700785160065,
+        "RL2_joint": 0.2428593933582306,
+        "LL3_joint": 0.3992583751678467,
+        "RL3_joint": -0.3993484675884247,
+        "LL3_LS_closure": -0.39929822087287903,
+        "RL3_RS_closure": 0.3993372917175293,
+        "LW_joint": 0.7691644430160522,
+        "RW_joint": -0.7394363284111023
+      },
+      "root_speed_m_s": 0.001532625057734549,
+      "root_angular_speed_rad_s": 0.005793419200927019,
+      "max_leg_motor_speed_rad_s": 0.01630057394504547,
+      "base_ground_normal_n": 26.675426483154297,
+      "leg_ground_normal_n_lr": [
+        32.99454116821289,
+        32.664703369140625
+      ],
+      "wheel_ground_normal_n_lr": [
+        29.706796646118164,
+        28.78914451599121
+      ],
+      "wheel_x_body_m_lr": [
+        0.13463979959487915,
+        0.13464200496673584
+      ],
+      "final_window_peak_hinge_gap_mm": [
+        0.004291534423828125,
+        0.004234055522829294,
+        0.0038432576693594456,
+        0.003957429900765419
+      ],
+      "motor_effort_nm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "sample_time_s": 0.795,
+      "score": 0.002322110114619136
+    },
+    "underbody_pitched/06": {
+      "pose": "underbody_pitched/07",
+      "position_m": [
+        0.000934600830078125,
+        -0.00012493133544921875,
+        0.17076747119426727
+      ],
+      "quaternion_wxyz": [
+        0.9981163740158081,
+        -0.0001460081257391721,
+        0.06130467727780342,
+        0.0023847005795687437
+      ],
+      "joint_positions_rad": {
+        "LB_joint": -0.6185604333877563,
+        "LL_joint": -1.174421787261963,
+        "RB_joint": 0.61855548620224,
+        "RL_joint": 1.174448013305664,
+        "LL1_joint": 0.39935484528541565,
+        "RL1_joint": -0.3993467390537262,
+        "LL2_joint": -0.24284954369068146,
+        "RL2_joint": 0.24282415211200714,
+        "LL3_joint": 0.3993460536003113,
+        "RL3_joint": -0.3993719816207886,
+        "LL3_LS_closure": -0.3993358016014099,
+        "RL3_RS_closure": 0.3993503749370575,
+        "LW_joint": -0.05834203585982323,
+        "RW_joint": -0.007332046050578356
+      },
+      "root_speed_m_s": 0.002012873301282525,
+      "root_angular_speed_rad_s": 0.003461468266323209,
+      "max_leg_motor_speed_rad_s": 0.010643484070897102,
+      "base_ground_normal_n": 28.77735710144043,
+      "leg_ground_normal_n_lr": [
+        37.97174835205078,
+        28.8516788482666
+      ],
+      "wheel_ground_normal_n_lr": [
+        29.060701370239258,
+        28.37635040283203
+      ],
+      "wheel_x_body_m_lr": [
+        0.13463610410690308,
+        0.13463792204856873
+      ],
+      "final_window_peak_hinge_gap_mm": [
+        0.0025344244204461575,
+        0.0017285507638007402,
+        0.0006143905920907855,
+        0.00032782554626464844
+      ],
+      "motor_effort_nm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "sample_time_s": 0.725,
+      "score": 0.0025026602670550346
+    },
+    "underbody_pitched/07": {
+      "pose": "underbody_pitched/01",
+      "position_m": [
+        0.010135650634765625,
+        0.0011386871337890625,
+        0.17076821625232697
+      ],
+      "quaternion_wxyz": [
+        0.9981100559234619,
+        0.00025900936452671885,
+        0.06130487844347954,
+        -0.004227710422128439
+      ],
+      "joint_positions_rad": {
+        "LB_joint": -0.618569016456604,
+        "LL_joint": -1.1744531393051147,
+        "RB_joint": 0.6185673475265503,
+        "RL_joint": 1.174453854560852,
+        "LL1_joint": 0.39936232566833496,
+        "RL1_joint": -0.3993683159351349,
+        "LL2_joint": -0.2428468018770218,
+        "RL2_joint": 0.24284830689430237,
+        "LL3_joint": 0.39938080310821533,
+        "RL3_joint": -0.3993852436542511,
+        "LL3_LS_closure": -0.3993491530418396,
+        "RL3_RS_closure": 0.39935362339019775,
+        "LW_joint": -0.15112356841564178,
+        "RW_joint": 0.2737576365470886
+      },
+      "root_speed_m_s": 0.0017870403826236725,
+      "root_angular_speed_rad_s": 0.006952200084924698,
+      "max_leg_motor_speed_rad_s": 0.016933368518948555,
+      "base_ground_normal_n": 26.68195152282715,
+      "leg_ground_normal_n_lr": [
+        34.33580780029297,
+        32.45396423339844
+      ],
+      "wheel_ground_normal_n_lr": [
+        27.766721725463867,
+        30.894046783447266
+      ],
+      "wheel_x_body_m_lr": [
+        0.1346377283334732,
+        0.1346374750137329
+      ],
+      "final_window_peak_hinge_gap_mm": [
+        0.00412310054525733,
+        0.0043023861944675446,
+        0.001917927642352879,
+        0.00033527612686157227
+      ],
+      "motor_effort_nm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "sample_time_s": 0.775,
+      "score": 0.0026818837504833937
+    },
+    "underbody_pitched/08": {
+      "pose": "underbody_pitched/20",
+      "position_m": [
+        -0.012555122375488281,
+        -0.0004596710205078125,
+        0.17075595259666443
+      ],
+      "quaternion_wxyz": [
+        0.998116672039032,
+        0.00017900150851346552,
+        -0.061276137828826904,
+        0.0028991559520363808
+      ],
+      "joint_positions_rad": {
+        "LB_joint": -0.37314969301223755,
+        "LL_joint": -0.9292284250259399,
+        "RB_joint": 0.3731437623500824,
+        "RL_joint": 0.9292183518409729,
+        "LL1_joint": 0.3994809091091156,
+        "RL1_joint": -0.3994959592819214,
+        "LL2_joint": -0.24290291965007782,
+        "RL2_joint": 0.24292080104351044,
+        "LL3_joint": 0.39954063296318054,
+        "RL3_joint": -0.39953577518463135,
+        "LL3_LS_closure": -0.3994578421115875,
+        "RL3_RS_closure": 0.39945632219314575,
+        "LW_joint": 2.336770534515381,
+        "RW_joint": -2.1539146900177
+      },
+      "root_speed_m_s": 0.001924440497532487,
+      "root_angular_speed_rad_s": 0.005485337693244219,
+      "max_leg_motor_speed_rad_s": 0.015947261825203896,
+      "base_ground_normal_n": 26.666316986083984,
+      "leg_ground_normal_n_lr": [
+        24.698402404785156,
+        22.69672393798828
+      ],
+      "wheel_ground_normal_n_lr": [
+        40.12158966064453,
+        37.66315841674805
+      ],
+      "wheel_x_body_m_lr": [
+        0.10153067111968994,
+        0.10152926295995712
+      ],
+      "final_window_peak_hinge_gap_mm": [
+        0.0051523176953196526,
+        0.004682393278926611,
+        0.0014466410502791405,
+        0.003015718422830105
+      ],
+      "motor_effort_nm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "sample_time_s": 0.725,
+      "score": 0.0026822127401828766
+    },
+    "underbody_pitched/09": {
+      "pose": "underbody_pitched/22",
+      "position_m": [
+        -0.011554718017578125,
+        -0.0011119842529296875,
+        0.17076325416564941
+      ],
+      "quaternion_wxyz": [
+        0.9981110095977783,
+        0.0002620224840939045,
+        -0.06128798425197601,
+        0.004271285142749548
+      ],
+      "joint_positions_rad": {
+        "LB_joint": -0.3731423318386078,
+        "LL_joint": -0.9291350841522217,
+        "RB_joint": 0.37315693497657776,
+        "RL_joint": 0.9290975332260132,
+        "LL1_joint": 0.3994752764701843,
+        "RL1_joint": -0.39939576387405396,
+        "LL2_joint": -0.24293974041938782,
+        "RL2_joint": 0.24286706745624542,
+        "LL3_joint": 0.39948102831840515,
+        "RL3_joint": -0.3994069993495941,
+        "LL3_LS_closure": -0.39941897988319397,
+        "RL3_RS_closure": 0.39938175678253174,
+        "LW_joint": 2.1367337703704834,
+        "RW_joint": -2.222949504852295
+      },
+      "root_speed_m_s": 0.0020999289117753506,
+      "root_angular_speed_rad_s": 0.007627040613442659,
+      "max_leg_motor_speed_rad_s": 0.019403960555791855,
+      "base_ground_normal_n": 33.84547424316406,
+      "leg_ground_normal_n_lr": [
+        21.719890594482422,
+        20.83124351501465
+      ],
+      "wheel_ground_normal_n_lr": [
+        33.6974983215332,
+        33.73897933959961
+      ],
+      "wheel_x_body_m_lr": [
+        0.10153106600046158,
+        0.10153687000274658
+      ],
+      "final_window_peak_hinge_gap_mm": [
+        0.005280165001749992,
+        0.003754175966605544,
+        0.003998852334916592,
+        0.007737509906291962
+      ],
+      "motor_effort_nm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "sample_time_s": 0.72,
+      "score": 0.003098171204328537
+    },
+    "underbody_pitched/10": {
+      "pose": "underbody_pitched/02",
+      "position_m": [
+        -0.0116119384765625,
+        -0.0008549690246582031,
+        0.17076650261878967
+      ],
+      "quaternion_wxyz": [
+        0.99811851978302,
+        7.89464102126658e-05,
+        0.06130088120698929,
+        -0.0013258870458230376
+      ],
+      "joint_positions_rad": {
+        "LB_joint": -0.6185452938079834,
+        "LL_joint": -1.174378752708435,
+        "RB_joint": 0.6185394525527954,
+        "RL_joint": 1.174404263496399,
+        "LL1_joint": 0.39935722947120667,
+        "RL1_joint": -0.3993593454360962,
+        "LL2_joint": -0.24286900460720062,
+        "RL2_joint": 0.24285392463207245,
+        "LL3_joint": 0.3993208110332489,
+        "RL3_joint": -0.39934346079826355,
+        "LL3_LS_closure": -0.39932721853256226,
+        "RL3_RS_closure": 0.3993394076824188,
+        "LW_joint": 0.10795425623655319,
+        "RW_joint": -0.07890815287828445
+      },
+      "root_speed_m_s": 0.0027557441499084234,
+      "root_angular_speed_rad_s": 0.010346361435949802,
+      "max_leg_motor_speed_rad_s": 0.02995675429701805,
+      "base_ground_normal_n": 5.894808292388916,
+      "leg_ground_normal_n_lr": [
+        40.286705017089844,
+        34.086524963378906
+      ],
+      "wheel_ground_normal_n_lr": [
+        28.792827606201172,
+        24.698200225830078
+      ],
+      "wheel_x_body_m_lr": [
+        0.1346329152584076,
+        0.13463453948497772
+      ],
+      "final_window_peak_hinge_gap_mm": [
+        0.004252539947628975,
+        0.004180395044386387,
+        0.0038589765317738056,
+        0.003850184381008148
+      ],
+      "motor_effort_nm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "sample_time_s": 0.795,
+      "score": 0.004182588309049606
+    },
+    "underbody_pitched/11": {
+      "pose": "underbody_pitched/15",
+      "position_m": [
+        -0.013539314270019531,
+        8.38263367768377e-05,
+        0.17075519263744354
+      ],
+      "quaternion_wxyz": [
+        0.9981203675270081,
+        -2.0957946617272682e-05,
+        -0.061284858733415604,
+        -0.00035323871998116374
+      ],
+      "joint_positions_rad": {
+        "LB_joint": -0.3731396496295929,
+        "LL_joint": -0.9292011857032776,
+        "RB_joint": 0.37314146757125854,
+        "RL_joint": 0.9292114973068237,
+        "LL1_joint": 0.3994807302951813,
+        "RL1_joint": -0.3994826078414917,
+        "LL2_joint": -0.2429071068763733,
+        "RL2_joint": 0.24290548264980316,
+        "LL3_joint": 0.3995141088962555,
+        "RL3_joint": -0.399527907371521,
+        "LL3_LS_closure": -0.3994499146938324,
+        "RL3_RS_closure": 0.3994563817977905,
+        "LW_joint": 1.4612531661987305,
+        "RW_joint": -1.4673067331314087
+      },
+      "root_speed_m_s": 0.0031284659635275602,
+      "root_angular_speed_rad_s": 0.00857240054756403,
+      "max_leg_motor_speed_rad_s": 0.02991199865937233,
+      "base_ground_normal_n": 21.704458236694336,
+      "leg_ground_normal_n_lr": [
+        25.653579711914062,
+        28.455982208251953
+      ],
+      "wheel_ground_normal_n_lr": [
+        34.751338958740234,
+        33.872840881347656
+      ],
+      "wheel_x_body_m_lr": [
+        0.10152856260538101,
+        0.10152944177389145
+      ],
+      "final_window_peak_hinge_gap_mm": [
+        0.0042085894383490086,
+        0.004859812092036009,
+        0.0008663202752359211,
+        0.0008046627044677734
+      ],
+      "motor_effort_nm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "sample_time_s": 0.5750000000000001,
+      "score": 0.0044124978594481945
+    },
+    "underbody_asymmetric": {
+      "pose": "underbody_asymmetric/44",
+      "position_m": [
+        0.0005035400390625,
+        0.000469207763671875,
+        0.13975773751735687
+      ],
+      "quaternion_wxyz": [
+        0.9999998807907104,
+        -7.137860080774772e-08,
+        5.513887799679651e-07,
+        0.0007204252760857344
+      ],
+      "joint_positions_rad": {
+        "LB_joint": 1.1640194654464722,
+        "LL_joint": 0.852694034576416,
+        "RB_joint": -1.1752724647521973,
+        "RL_joint": -0.7466690540313721,
+        "LL1_joint": 0.23381082713603973,
+        "RL1_joint": -0.31550174951553345,
+        "LL2_joint": -0.15630173683166504,
+        "RL2_joint": 0.20234304666519165,
+        "LL3_joint": 0.2338201254606247,
+        "RL3_joint": -0.31544628739356995,
+        "LL3_LS_closure": -0.23390056192874908,
+        "RL3_RS_closure": 0.31544074416160583,
+        "LW_joint": -0.4381122291088104,
+        "RW_joint": -0.02256156876683235
+      },
+      "root_speed_m_s": 3.208284397260286e-05,
+      "root_angular_speed_rad_s": 2.48224641836714e-05,
+      "max_leg_motor_speed_rad_s": 2.080235719680786,
+      "base_ground_normal_n": 126.65510559082031,
+      "leg_ground_normal_n_lr": [
+        0.0,
+        0.0
+      ],
+      "wheel_ground_normal_n_lr": [
+        13.928529739379883,
+        14.699869155883789
+      ],
+      "wheel_x_body_m_lr": [
+        -0.18654166162014008,
+        -0.1674315333366394
+      ],
+      "final_window_peak_hinge_gap_mm": [
+        0.0059908595867455006,
+        0.0038157450035214424,
+        0.0076303258538246155,
+        0.0030582251492887735
+      ],
+      "motor_effort_nm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "sample_time_s": 0.165,
+      "score": 0.041638780385255814
+    },
+    "underbody_asymmetric/01": {
+      "pose": "underbody_asymmetric/01",
+      "position_m": [
+        -0.0045070648193359375,
+        0.003936767578125,
+        0.1540539711713791
+      ],
+      "quaternion_wxyz": [
+        0.9987009763717651,
+        -0.04521423578262329,
+        0.0010628532618284225,
+        -0.023477274924516678
+      ],
+      "joint_positions_rad": {
+        "LB_joint": 1.1755987405776978,
+        "LL_joint": 0.9856048226356506,
+        "RB_joint": 0.48182880878448486,
+        "RL_joint": 1.0378144979476929,
+        "LL1_joint": 0.14534084498882294,
+        "RL1_joint": -0.39940711855888367,
+        "LL2_joint": -0.10070614516735077,
+        "RL2_joint": 0.24285265803337097,
+        "LL3_joint": 0.1453646868467331,
+        "RL3_joint": -0.39943090081214905,
+        "LL3_LS_closure": -0.1452898234128952,
+        "RL3_RS_closure": 0.39940300583839417,
+        "LW_joint": -1.8371773958206177,
+        "RW_joint": -1.0257669687271118
+      },
+      "root_speed_m_s": 0.00023086847795639187,
+      "root_angular_speed_rad_s": 0.0012451009824872017,
+      "max_leg_motor_speed_rad_s": 2.233604907989502,
+      "base_ground_normal_n": 73.18656921386719,
+      "leg_ground_normal_n_lr": [
+        0.0,
+        34.88811111450195
+      ],
+      "wheel_ground_normal_n_lr": [
+        0.0,
+        34.949493408203125
+      ],
+      "wheel_x_body_m_lr": [
+        -0.20949259400367737,
+        0.11706739664077759
+      ],
+      "final_window_peak_hinge_gap_mm": [
+        0.006221765652298927,
+        0.003687685588374734,
+        0.002230997895821929,
+        0.007755936123430729
+      ],
+      "motor_effort_nm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "sample_time_s": 0.2,
+      "score": 0.04500257596373558
+    },
+    "underbody_asymmetric/02": {
+      "pose": "underbody_asymmetric/39",
+      "position_m": [
+        0.000736236572265625,
+        -0.005883216857910156,
+        0.13974818587303162
+      ],
+      "quaternion_wxyz": [
+        0.9999977946281433,
+        1.095700383757503e-07,
+        3.2153030815607053e-07,
+        -0.002150448504835367
+      ],
+      "joint_positions_rad": {
+        "LB_joint": 1.16646409034729,
+        "LL_joint": 0.8351328372955322,
+        "RB_joint": -1.1503134965896606,
+        "RL_joint": -0.9313017129898071,
+        "LL1_joint": 0.24804219603538513,
+        "RL1_joint": -0.16686171293258667,
+        "LL2_joint": -0.16475504636764526,
+        "RL2_joint": 0.11471094191074371,
+        "LL3_joint": 0.2480444461107254,
+        "RL3_joint": -0.16684213280677795,
+        "LL3_LS_closure": -0.24804815649986267,
+        "RL3_RS_closure": 0.16685472428798676,
+        "LW_joint": 0.03634009137749672,
+        "RW_joint": 1.0908886194229126
+      },
+      "root_speed_m_s": 0.00014465309504885226,
+      "root_angular_speed_rad_s": 0.0001157684819190763,
+      "max_leg_motor_speed_rad_s": 2.2732884883880615,
+      "base_ground_normal_n": 126.95550537109375,
+      "leg_ground_normal_n_lr": [
+        0.0,
+        0.0
+      ],
+      "wheel_ground_normal_n_lr": [
+        14.357839584350586,
+        13.648015022277832
+      ],
+      "wheel_x_body_m_lr": [
+        -0.18328818678855896,
+        -0.20164959132671356
+      ],
+      "final_window_peak_hinge_gap_mm": [
+        0.0010293672094121575,
+        0.006003300193697214,
+        0.006811640225350857,
+        0.0002682209014892578
+      ],
+      "motor_effort_nm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "sample_time_s": 0.2,
+      "score": 0.04561968147754669
+    },
+    "underbody_asymmetric/03": {
+      "pose": "underbody_asymmetric/02",
+      "position_m": [
+        -0.006367683410644531,
+        -0.003704071044921875,
+        0.15284085273742676
+      ],
+      "quaternion_wxyz": [
+        0.998623788356781,
+        0.045212432742118835,
+        0.0012021921575069427,
+        0.02655097097158432
+      ],
+      "joint_positions_rad": {
+        "LB_joint": -0.48184773325920105,
+        "LL_joint": -1.0378435850143433,
+        "RB_joint": -1.185357689857483,
+        "RL_joint": -0.9329447150230408,
+        "LL1_joint": 0.39943909645080566,
+        "RL1_joint": -0.19130870699882507,
+        "LL2_joint": -0.2428855150938034,
+        "RL2_joint": 0.13020828366279602,
+        "LL3_joint": 0.3994689881801605,
+        "RL3_joint": -0.19131188094615936,
+        "LL3_LS_closure": -0.39941221475601196,
+        "RL3_RS_closure": 0.19122818112373352,
+        "LW_joint": 0.9276912808418274,
+        "RW_joint": 1.1172443628311157
+      },
+      "root_speed_m_s": 0.00011568161426112056,
+      "root_angular_speed_rad_s": 0.0005930003244429827,
+      "max_leg_motor_speed_rad_s": 2.2841575145721436,
+      "base_ground_normal_n": 76.86824035644531,
+      "leg_ground_normal_n_lr": [
+        27.27191734313965,
+        0.0
+      ],
+      "wheel_ground_normal_n_lr": [
+        41.83943176269531,
+        0.0
+      ],
+      "wheel_x_body_m_lr": [
+        0.11707083135843277,
+        -0.19923053681850433
+      ],
+      "final_window_peak_hinge_gap_mm": [
+        0.0036032781936228275,
+        0.005385651718825102,
+        0.008890300989151001,
+        0.0010501090437173843
+      ],
+      "motor_effort_nm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "sample_time_s": 0.19,
+      "score": 0.04584627225995064
+    },
+    "underbody_asymmetric/04": {
+      "pose": "underbody_asymmetric/38",
+      "position_m": [
+        0.000591278076171875,
+        0.0055999755859375,
+        0.13975924253463745
+      ],
+      "quaternion_wxyz": [
+        0.9999998807907104,
+        -3.559713661616115e-07,
+        2.535545888804336e-07,
+        -0.0006471695960499346
+      ],
+      "joint_positions_rad": {
+        "LB_joint": 1.1544767618179321,
+        "LL_joint": 0.909972071647644,
+        "RB_joint": -1.1701945066452026,
+        "RL_joint": -0.8042237162590027,
+        "LL1_joint": 0.1855582296848297,
+        "RL1_joint": -0.2723807096481323,
+        "LL2_joint": -0.1266712099313736,
+        "RL2_joint": 0.1787720024585724,
+        "LL3_joint": 0.18560528755187988,
+        "RL3_joint": -0.2723734378814697,
+        "LL3_LS_closure": -0.1856226623058319,
+        "RL3_RS_closure": 0.2724420428276062,
+        "LW_joint": -1.0226081609725952,
+        "RW_joint": 0.017582016065716743
+      },
+      "root_speed_m_s": 3.9240003388840705e-05,
+      "root_angular_speed_rad_s": 0.0001417837484041229,
+      "max_leg_motor_speed_rad_s": 2.342188596725464,
+      "base_ground_normal_n": 127.07540130615234,
+      "leg_ground_normal_n_lr": [
+        0.0,
+        0.0
+      ],
+      "wheel_ground_normal_n_lr": [
+        13.782670021057129,
+        14.565862655639648
+      ],
+      "wheel_x_body_m_lr": [
+        -0.1974777728319168,
+        -0.17761622369289398
+      ],
+      "final_window_peak_hinge_gap_mm": [
+        0.0053942203521728516,
+        0.0054784417152404785,
+        0.0038241150323301554,
+        0.0038444995880126953
+      ],
+      "motor_effort_nm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "sample_time_s": 0.185,
+      "score": 0.04689435288310051
+    },
+    "underbody_asymmetric/05": {
+      "pose": "underbody_asymmetric/37",
+      "position_m": [
+        0.005749702453613281,
+        -0.009532928466796875,
+        0.13975073397159576
+      ],
+      "quaternion_wxyz": [
+        0.999983012676239,
+        1.2759892342728563e-07,
+        1.5578658008053026e-07,
+        0.005843576043844223
+      ],
+      "joint_positions_rad": {
+        "LB_joint": 1.1699992418289185,
+        "LL_joint": 0.80597323179245,
+        "RB_joint": -1.1542141437530518,
+        "RL_joint": -0.9114119410514832,
+        "LL1_joint": 0.271023154258728,
+        "RL1_joint": -0.18432044982910156,
+        "LL2_joint": -0.17802205681800842,
+        "RL2_joint": 0.12584412097930908,
+        "LL3_joint": 0.2710255980491638,
+        "RL3_joint": -0.18430472910404205,
+        "LL3_LS_closure": -0.27102184295654297,
+        "RL3_RS_closure": 0.18432199954986572,
+        "LW_joint": -0.16654156148433685,
+        "RW_joint": 1.1274943351745605
+      },
+      "root_speed_m_s": 0.00012277773930691183,
+      "root_angular_speed_rad_s": 0.00024685420794412494,
+      "max_leg_motor_speed_rad_s": 2.3983523845672607,
+      "base_ground_normal_n": 126.98856353759766,
+      "leg_ground_normal_n_lr": [
+        0.0,
+        0.0
+      ],
+      "wheel_ground_normal_n_lr": [
+        14.466093063354492,
+        13.691590309143066
+      ],
+      "wheel_x_body_m_lr": [
+        -0.1779502034187317,
+        -0.1977611482143402
+      ],
+      "final_window_peak_hinge_gap_mm": [
+        0.0002457562368363142,
+        0.006724766921252012,
+        0.004868645220994949,
+        0.00024978897999972105
+      ],
+      "motor_effort_nm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "sample_time_s": 0.185,
+      "score": 0.048109572380781174
+    },
+    "underbody_asymmetric/06": {
+      "pose": "underbody_asymmetric/04",
+      "position_m": [
+        -0.010223388671875,
+        -0.004680633544921875,
+        0.15283356606960297
+      ],
+      "quaternion_wxyz": [
+        0.9988169074058533,
+        0.045223552733659744,
+        0.0008084591245278716,
+        0.017858562991023064
+      ],
+      "joint_positions_rad": {
+        "LB_joint": -0.4818330407142639,
+        "LL_joint": -1.0378456115722656,
+        "RB_joint": -1.1921257972717285,
+        "RL_joint": -0.906975269317627,
+        "LL1_joint": 0.3994177579879761,
+        "RL1_joint": -0.21501268446445465,
+        "LL2_joint": -0.24285107851028442,
+        "RL2_joint": 0.1448839157819748,
+        "LL3_joint": 0.3994641900062561,
+        "RL3_joint": -0.21501711010932922,
+        "LL3_LS_closure": -0.39942023158073425,
+        "RL3_RS_closure": 0.21495461463928223,
+        "LW_joint": 1.3038064241409302,
+        "RW_joint": 1.0595314502716064
+      },
+      "root_speed_m_s": 0.0011336877942085266,
+      "root_angular_speed_rad_s": 0.002106005558744073,
+      "max_leg_motor_speed_rad_s": 2.3588881492614746,
+      "base_ground_normal_n": 66.6336898803711,
+      "leg_ground_normal_n_lr": [
+        40.108219146728516,
+        0.0
+      ],
+      "wheel_ground_normal_n_lr": [
+        36.85313034057617,
+        0.0
+      ],
+      "wheel_x_body_m_lr": [
+        0.11707326024770737,
+        -0.19407100975513458
+      ],
+      "final_window_peak_hinge_gap_mm": [
+        0.004762665368616581,
+        0.007896659895777702,
+        0.008385634049773216,
+        0.004301412031054497
+      ],
+      "motor_effort_nm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "sample_time_s": 0.19,
+      "score": 0.04847992956638336
+    },
+    "underbody_asymmetric/07": {
+      "pose": "underbody_asymmetric/43",
+      "position_m": [
+        0.00350189208984375,
+        -0.009195327758789062,
+        0.139756977558136
+      ],
+      "quaternion_wxyz": [
+        0.9999904036521912,
+        -6.73156705488509e-07,
+        -1.8218500486000266e-07,
+        0.004398245830088854
+      ],
+      "joint_positions_rad": {
+        "LB_joint": 1.1759655475616455,
+        "LL_joint": 0.7360740303993225,
+        "RB_joint": -1.152140736579895,
+        "RL_joint": -0.9222032427787781,
+        "LL1_joint": 0.32314184308052063,
+        "RL1_joint": -0.17488904297351837,
+        "LL2_joint": -0.20643223822116852,
+        "RL2_joint": 0.11985212564468384,
+        "LL3_joint": 0.3231867849826813,
+        "RL3_joint": -0.17488017678260803,
+        "LL3_LS_closure": -0.3231956660747528,
+        "RL3_RS_closure": 0.17493291199207306,
+        "LW_joint": -0.12575657665729523,
+        "RW_joint": 1.0931240320205688
+      },
+      "root_speed_m_s": 6.408774061128497e-05,
+      "root_angular_speed_rad_s": 0.000195588669157587,
+      "max_leg_motor_speed_rad_s": 2.6676502227783203,
+      "base_ground_normal_n": 126.97826385498047,
+      "leg_ground_normal_n_lr": [
+        0.0,
+        0.0
+      ],
+      "wheel_ground_normal_n_lr": [
+        14.735494613647461,
+        13.545838356018066
+      ],
+      "wheel_x_body_m_lr": [
+        -0.1655740588903427,
+        -0.1998533457517624
+      ],
+      "final_window_peak_hinge_gap_mm": [
+        0.0019075814634561539,
+        0.008046627044677734,
+        0.005080400034785271,
+        0.0042681097984313965
+      ],
+      "motor_effort_nm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "sample_time_s": 0.18,
+      "score": 0.05343274027109146
+    },
+    "underbody_asymmetric/08": {
+      "pose": "underbody_asymmetric/05",
+      "position_m": [
+        -0.009479522705078125,
+        0.005012035369873047,
+        0.1540614366531372
+      ],
+      "quaternion_wxyz": [
+        0.9987185597419739,
+        -0.04520583152770996,
+        0.0010293307714164257,
+        -0.022731680423021317
+      ],
+      "joint_positions_rad": {
+        "LB_joint": 1.1837358474731445,
+        "LL_joint": 0.9345105886459351,
+        "RB_joint": 0.48180538415908813,
+        "RL_joint": 1.0379191637039185,
+        "LL1_joint": 0.18897929787635803,
+        "RL1_joint": -0.39949744939804077,
+        "LL2_joint": -0.1286877691745758,
+        "RL2_joint": 0.2429017722606659,
+        "LL3_joint": 0.1889248937368393,
+        "RL3_joint": -0.39956265687942505,
+        "LL3_LS_closure": -0.1888456642627716,
+        "RL3_RS_closure": 0.39947983622550964,
+        "LW_joint": -0.7946434020996094,
+        "RW_joint": -1.2847105264663696
+      },
+      "root_speed_m_s": 0.0011993306688964367,
+      "root_angular_speed_rad_s": 0.0036255402956157923,
+      "max_leg_motor_speed_rad_s": 2.644301414489746,
+      "base_ground_normal_n": 71.9188461303711,
+      "leg_ground_normal_n_lr": [
+        0.0,
+        29.581064224243164
+      ],
+      "wheel_ground_normal_n_lr": [
+        0.0,
+        44.73217010498047
+      ],
+      "wheel_x_body_m_lr": [
+        -0.19963939487934113,
+        0.11705894023180008
+      ],
+      "final_window_peak_hinge_gap_mm": [
+        0.010737152770161629,
+        0.008243376389145851,
+        0.003945073578506708,
+        0.017763789743185043
+      ],
+      "motor_effort_nm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "sample_time_s": 0.185,
+      "score": 0.05437540262937546
+    },
+    "underbody_asymmetric/09": {
+      "pose": "underbody_asymmetric/10",
+      "position_m": [
+        -0.007989883422851562,
+        -0.004528045654296875,
+        0.1528337597846985
+      ],
+      "quaternion_wxyz": [
+        0.998590886592865,
+        0.04520595446228981,
+        0.0012569002574309707,
+        0.027770645916461945
+      ],
+      "joint_positions_rad": {
+        "LB_joint": -0.4818156361579895,
+        "LL_joint": -1.0379416942596436,
+        "RB_joint": -1.1771830320358276,
+        "RL_joint": -0.9644299149513245,
+        "LL1_joint": 0.3994951546192169,
+        "RL1_joint": -0.16220121085643768,
+        "LL2_joint": -0.24288490414619446,
+        "RL2_joint": 0.11163913458585739,
+        "LL3_joint": 0.3995520770549774,
+        "RL3_joint": -0.1621788591146469,
+        "LL3_LS_closure": -0.39946022629737854,
+        "RL3_RS_closure": 0.16207796335220337,
+        "LW_joint": 1.3489669561386108,
+        "RW_joint": 1.5615134239196777
+      },
+      "root_speed_m_s": 0.002944287844002247,
+      "root_angular_speed_rad_s": 0.011877565644681454,
+      "max_leg_motor_speed_rad_s": 2.5564050674438477,
+      "base_ground_normal_n": 64.4395523071289,
+      "leg_ground_normal_n_lr": [
+        33.02959442138672,
+        0.0
+      ],
+      "wheel_ground_normal_n_lr": [
+        46.75587844848633,
+        0.0
+      ],
+      "wheel_x_body_m_lr": [
+        0.11706703156232834,
+        -0.20555387437343597
+      ],
+      "final_window_peak_hinge_gap_mm": [
+        0.0034496188163757324,
+        0.0073909759521484375,
+        0.01099414937198162,
+        0.0038176067173480988
+      ],
+      "motor_effort_nm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "sample_time_s": 0.2,
+      "score": 0.05502259358763695
+    },
+    "underbody_asymmetric/10": {
+      "pose": "underbody_asymmetric/36",
+      "position_m": [
+        0.00513458251953125,
+        0.006508827209472656,
+        0.1397545039653778
+      ],
+      "quaternion_wxyz": [
+        0.9999688267707825,
+        -5.721309435102739e-07,
+        3.813319722212327e-07,
+        -0.007890556938946247
+      ],
+      "joint_positions_rad": {
+        "LB_joint": 1.1445574760437012,
+        "LL_joint": 0.9581958651542664,
+        "RB_joint": -1.1705840826034546,
+        "RL_joint": -0.8005474805831909,
+        "LL1_joint": 0.14265069365501404,
+        "RL1_joint": -0.27521321177482605,
+        "LL2_joint": -0.09895282238721848,
+        "RL2_joint": 0.18038806319236755,
+        "LL3_joint": 0.14263778924942017,
+        "RL3_joint": -0.2752062678337097,
+        "LL3_LS_closure": -0.14266718924045563,
+        "RL3_RS_closure": 0.27517983317375183,
+        "LW_joint": -1.2623999118804932,
+        "RW_joint": 0.13893616199493408
+      },
+      "root_speed_m_s": 4.673351577366702e-05,
+      "root_angular_speed_rad_s": 0.00030507470364682376,
+      "max_leg_motor_speed_rad_s": 2.7479794025421143,
+      "base_ground_normal_n": 127.09146881103516,
+      "leg_ground_normal_n_lr": [
+        0.0,
+        0.0
+      ],
+      "wheel_ground_normal_n_lr": [
+        13.408414840698242,
+        14.503518104553223
+      ],
+      "wheel_x_body_m_lr": [
+        -0.20697751641273499,
+        -0.17697687447071075
+      ],
+      "final_window_peak_hinge_gap_mm": [
+        0.009556281380355358,
+        0.0038165594451129436,
+        0.0002682209014892578,
+        0.006844939198344946
+      ],
+      "motor_effort_nm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "sample_time_s": 0.185,
+      "score": 0.05503072589635849
+    },
+    "underbody_asymmetric/11": {
+      "pose": "underbody_asymmetric/25",
+      "position_m": [
+        0.004078865051269531,
+        0.00090789794921875,
+        0.13975316286087036
+      ],
+      "quaternion_wxyz": [
+        0.9999999403953552,
+        -5.920616672483447e-07,
+        1.4997034725183767e-07,
+        0.00040105474181473255
+      ],
+      "joint_positions_rad": {
+        "LB_joint": 1.1695261001586914,
+        "LL_joint": 0.8102410435676575,
+        "RB_joint": -1.1442503929138184,
+        "RL_joint": -0.9606000781059265,
+        "LL1_joint": 0.26770493388175964,
+        "RL1_joint": -0.14058639109134674,
+        "LL2_joint": -0.1761467158794403,
+        "RL2_joint": 0.09755082428455353,
+        "LL3_joint": 0.26772668957710266,
+        "RL3_joint": -0.14061377942562103,
+        "LL3_LS_closure": -0.2677224576473236,
+        "RL3_RS_closure": 0.1405358761548996,
+        "LW_joint": -0.17424079775810242,
+        "RW_joint": 1.6320019960403442
+      },
+      "root_speed_m_s": 0.00011262705083936453,
+      "root_angular_speed_rad_s": 9.524017514195293e-05,
+      "max_leg_motor_speed_rad_s": 2.7664201259613037,
+      "base_ground_normal_n": 127.84245300292969,
+      "leg_ground_normal_n_lr": [
+        0.0,
+        0.0
+      ],
+      "wheel_ground_normal_n_lr": [
+        14.44532299041748,
+        0.0
+      ],
+      "wheel_x_body_m_lr": [
+        -0.17871971428394318,
+        -0.20748093724250793
+      ],
+      "final_window_peak_hinge_gap_mm": [
+        0.0019462993368506432,
+        0.009474373422563076,
+        0.011628597043454647,
+        0.00195903517305851
+      ],
+      "motor_effort_nm": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "sample_time_s": 0.20500000000000002,
+      "score": 0.05544864758849144
+    }
+  }
+}

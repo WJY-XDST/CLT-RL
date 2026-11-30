@@ -10,6 +10,8 @@ from .tasks.direct.wheel_legged_vmc_flat.wheel_legged_vmc_flat_env import WheelL
 
 
 class FudanFlatEnv(WheelLeggedVMCFlatEnv):
+    terminate_on_low_height = True
+
     def __init__(self, cfg, mass_profile, *, domain_randomization=True):
         super().__init__(cfg)
         n, dev = self.num_envs, self.device
@@ -228,8 +230,17 @@ class FudanFlatEnv(WheelLeggedVMCFlatEnv):
         self._resample_commands_for((self.episode_length_buf % 500 == 0).nonzero().flatten())
         fail = data.projected_gravity_b[:, 2] > -.1
         self._fail_buf = (self._fail_buf + 1) * fail
-        self._termination_reasons = {'fallen': self._fail_buf > 100}
-        return self._termination_reasons['fallen'], self.episode_length_buf > self.max_episode_length
+        fallen = self._fail_buf > 100
+        self._termination_reasons = {'fallen': fallen}
+        if self.terminate_on_low_height:
+            height = self._base_height - self.scene.env_origins[:, 2]
+            self._low_height_buf, low_height = self._advance_failure_counter(
+                self._low_height_buf, height < self.cfg.min_root_height,
+                self.cfg.low_height_terminal_time_s, inclusive=True, minimum_steps=1.0,
+            )
+            self._termination_reasons['low_height'] = low_height
+            fallen = fallen | low_height
+        return fallen, self.episode_length_buf > self.max_episode_length
 
     def _get_rewards(self):
         reward = super()._get_rewards()

@@ -6,14 +6,14 @@
 
 ## 当前 DR0 训练
 
-从仓库根目录执行。初始 500 轮的命令范围为前进 ±0.5 m/s、偏航 ±0.3 rad/s、高度 0.27–0.32 m，种子为 1。训练每 100 轮保存检查点。
+从仓库根目录执行。初始 500 轮的命令范围为前进 ±0.5 m/s、偏航 ±0.3 rad/s、高度 0.27–0.32 m，种子为 1。训练每 100 轮保存检查点。正常运动时，机身连续 0.15 秒低于 0.20 m 就重置。多姿态起立阶段允许机身从低位起步。
 
 ```bash
 FUDAN_REFERENCE=/path/to/fudan_rl_wheel_leg
 FUDAN_TRAINER=wheel_legged_isaaclab/scripts/rsl_rl/train_fudan_flat.py
 FUDAN_RUN=IsaacLab/logs/rsl_rl/mine_wheel_legged_fudan_flat_vxyz/dr0_small500
 ./IsaacLab/isaaclab.sh -p "$FUDAN_TRAINER" --reference "$FUDAN_REFERENCE" \
-    --headless --device cuda:0 --num-envs 8192 --seed 1 --no-domain-randomization \
+    --headless --device cuda:0 --num-envs 8192 --seed 1 --no-domain-randomization --min-root-height 0.20 \
     --small-command-updates 500 --iterations 500 --output "$FUDAN_RUN"
 ```
 

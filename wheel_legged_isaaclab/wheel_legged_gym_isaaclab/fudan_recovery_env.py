@@ -24,6 +24,8 @@ def add_ground_load_sensors(env):
 
 
 class FudanRecoveryEnv(FudanFlatEnv):
+    terminate_on_low_height = False
+
     def __init__(self, cfg, mass_profile, profile_path, *, review=False, domain_randomization=True):
         self.review = review
         super().__init__(cfg, mass_profile, domain_randomization=domain_randomization)

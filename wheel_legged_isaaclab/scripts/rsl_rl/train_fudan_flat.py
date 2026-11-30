@@ -24,6 +24,8 @@ parser.add_argument('--small-command-updates', type=int, default=0,
                     help='Use the small command ranges for this many initial PPO updates.')
 parser.add_argument('--no-domain-randomization', action='store_true',
                     help='Use nominal rigid-body parameters and motor gains, zero reset velocity, and clean observations.')
+parser.add_argument('--min-root-height', type=float, default=.20,
+                    help='Normal-motion reset threshold in metres, sustained for 0.15 seconds.')
 parser.add_argument('--recovery-profile', type=Path, help='Settled pose bank for a recovery-only continuation.')
 parser.add_argument('--recovery-review', action='store_true', help='Frozen six-second wheel-supported stand evaluation.')
 parser.add_argument('--upright-review', action='store_true', help='Evaluate stationary commands from the normal upright reset.')
@@ -92,6 +94,8 @@ def main():
         raise ValueError('Recovery evaluation requires a profile and a checkpoint')
     if args.small_command_updates < 0:
         raise ValueError('--small-command-updates must be nonnegative')
+    if not math.isfinite(args.min_root_height) or args.min_root_height <= 0.:
+        raise ValueError('--min-root-height must be finite and positive')
     folder = args.output.resolve()
     folder.mkdir(parents=True, exist_ok=args.resume is not None)
     reference = json.loads(PROFILE.read_text())
@@ -105,6 +109,7 @@ def main():
     cfg.scene.num_envs = args.num_envs
     cfg.scene.env_spacing = 3.
     cfg.seed = args.seed
+    cfg.min_root_height = args.min_root_height
     cfg.sim.device = args.device or 'cuda:0'
     cfg.events = cfg.action_noise_model = cfg.observation_noise_model = None
     cfg.observation_space = 25
@@ -145,6 +150,12 @@ def main():
     else:
         env = FudanFlatEnv(cfg, reference, domain_randomization=domain_randomization)
     try:
+        height_termination = dict(
+            enabled=env.terminate_on_low_height,
+            height_m=cfg.min_root_height,
+            continuous_s=cfg.low_height_terminal_time_s,
+        )
+        env.readback['low_height_termination'] = height_termination
         env.set_command_stage(small=args.small_command_updates > 0)
         network = ActorCriticSequence(25, 144, 6, num_encoder_obs=125, latent_dim=3, encoder_hidden_dims=[128,64],
                                       actor_hidden_dims=[128,64,32], critic_hidden_dims=[256,128,64],
@@ -171,6 +182,7 @@ def main():
                 name = 'wheel_supported_review.json'
             json_file(folder/name, dict(report, checkpoint=str(args.resume), seed=args.seed,
                       domain_randomization_strength=env.readback['domain_randomization_strength'],
+                      low_height_termination=height_termination,
                       completed_updates=ckpt['completed_updates'], asset_sha256=asset_hash))
             return
         alg = PPO(network, num_learning_epochs=5, num_mini_batches=4, gamma=.99, lam=.95, clip_param=.2,
@@ -208,6 +220,7 @@ def main():
                   position_scale=.5, wheel_speed_scale=10., implicit_feedback=False,
                   full_transport_delay=args.full_transport_delay, recovery_only=bool(args.recovery_profile),
                   domain_randomization_strength=env.readback['domain_randomization_strength'],
+                  low_height_termination=height_termination,
                   small_command_updates=args.small_command_updates, speed_limit_initial=env.forward_limit,
                   speed_limit_curriculum_max=env.forward_ceiling, yaw_limit=cfg.commands.ranges_ang_vel_yaw[1],
                   height_range_m=cfg.commands.ranges_height,
@@ -223,7 +236,7 @@ def main():
                     env.set_command_stage(small=False)
                 begin = time.monotonic()
                 with torch.inference_mode():
-                    joint_speeds, resets = [], 0
+                    joint_speeds, resets, low_height_resets = [], 0, 0
                     exploration = []
                     for tick in range(48):
                         actions = alg.act(obs['policy'], obs['history'], obs['critic'])
@@ -235,6 +248,8 @@ def main():
                         alg.process_env_step(reward, terminal | timeout, {'time_outs':timeout}, obs['policy'])
                         joint_speeds.append(env.motor_velocity[:, (0,1,3,4)].abs())
                         resets += (terminal | timeout).sum()
+                        if env.terminate_on_low_height:
+                            low_height_resets += env._termination_reasons['low_height'].sum()
                     alg.compute_returns(torch.cat((obs['critic'], network.encode(obs['history'])), 1))
                 losses = alg.update()
                 if not all(math.isfinite(value) for value in losses):
@@ -248,6 +263,7 @@ def main():
                     writer.add_scalar('Actual_joint_speed_p95_rad_s/'+name, speed_p95[j], step)
                     writer.add_scalar('Actual_joint_speed_peak_rad_s/'+name, speed_max[j], step)
                 json_file(folder/'progress.json', dict(completed_updates=step, resets=int(resets), seconds=time.monotonic()-begin,
+                          low_height_resets=int(low_height_resets),
                           speed_limit=env.forward_limit, yaw_limit=cfg.commands.ranges_ang_vel_yaw[1],
                           height_range_m=cfg.commands.ranges_height, command_min=env._commands[:, :3].amin(0).tolist(),
                           command_max=env._commands[:, :3].amax(0).tolist(),

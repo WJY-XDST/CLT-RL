@@ -15,6 +15,7 @@
   */
 	
 #include "observe_task.h"
+#include "host_link.h"
 #include "kalman_filter.h"
 #include "cmsis_os.h"
 #include "wheel.h"
@@ -23,7 +24,6 @@
 #include "all_init.h"
 #include "vmc.h"
 #include "WBR.h"
-#include "additional_con.h"
 #include "all_init.h"
 #include "et08.h"
 KalmanFilter_t vaEstimateKF;	   // 卡尔曼滤波器结构体
@@ -58,13 +58,15 @@ void Observe_task(void *param)
 	static float wr,wl=0.0f;
 	static float vrb,vlb=0.0f;
 	float aver_v=0.0f;		
+	uint8_t telemetry_velocity_valid;
 	float acc_y	=0;		
 	xvEstimateKF_Init(&vaEstimateKF);
 	while(1)
 	{  
 		observe_count ++;
+        telemetry_velocity_valid = 0;
 		
-		if(observe_count > 1000 && (rc_Ctrl.isOnline == 1 && groundoff_flag == 0 && jump_flag < 1 && lqr_flag == 1))
+		if(observe_count > 1000 && (rc_Ctrl.isOnline == 1 && RL_flag == 1))
 		{
 		wr= Wheel.S_R_dot/0.06f+INS_attitude->gyro[0] + VMC_joint_right.u0_dot;//右边驱动轮转子相对大地角速度，这里定义的是顺时针为正
 		vrb=wr*0.06+VMC_joint_right.L*VMC_joint_right.theta0_speed*arm_cos_f32(VMC_joint_right.theta0)+VMC_joint_right.L_dot*arm_sin_f32(VMC_joint_right.theta0);//机体b系的速度
@@ -79,16 +81,18 @@ void Observe_task(void *param)
 		xvEstimateKF_Update(&vaEstimateKF,acc_y,aver_v);
 		
 		//原地自转的过程中v_filter和x_filter应该都是为0
+        telemetry_velocity_valid = 1;
 		Real_real_xdot=vel_acc[0];//得到卡尔曼滤波后的速度
 		Real_real_x=Real_real_x+Real_real_xdot*((float)OBSERVE_TIME/1000.0f);
 		}
-		else if(rc_Ctrl.isOnline==0 || lqr_flag == 0)//离线清零
+		else if(rc_Ctrl.isOnline==0 || RL_flag == 0)//离线清零
 		{
 			acc_y = 0;
 			aver_v = 0;
 			Real_real_x = 0;
 			Real_real_xdot = 0;
 		}
+        HostLink_RecordVelocity(Real_real_xdot, telemetry_velocity_valid, HAL_GetTick());
 		vTaskDelay(OBSERVE_TIME);
 		uxHighWaterMark_observe = uxTaskGetStackHighWaterMark(NULL );
 	}

@@ -1,6 +1,8 @@
 #include "fdcan.h"
 #include "can_base.h"
 #include "motor.h"
+#include "host_link.h"
+#include <string.h>
 
 /*ºÍfreertosÏà¹Ø*/
 #include "freertos.h"
@@ -57,6 +59,8 @@ void CAN_Open(CAN_Object* can)
 uint8_t CAN_Send(CAN_Object* can,CAN_TxBuffer *txbuffer )
 {
 	FDCAN_TxHeaderTypeDef txHeader;
+    uint8_t payload[8], tracked;
+    uint8_t *data = txbuffer->Data;
 	txHeader.Identifier = txbuffer->Identifier;
 	txHeader.IdType = FDCAN_STANDARD_ID;
 	txHeader.TxFrameType = FDCAN_DATA_FRAME;
@@ -67,12 +71,22 @@ uint8_t CAN_Send(CAN_Object* can,CAN_TxBuffer *txbuffer )
 	txHeader.TxEventFifoControl = FDCAN_NO_TX_EVENTS;
 	txHeader.MessageMarker = 0x00;
 	
-    if(HAL_FDCAN_AddMessageToTxFifoQ(can->Handle, &txHeader,txbuffer->Data) != HAL_OK)
+    tracked = (can->Handle == &hfdcan2 &&
+               (txHeader.Identifier == 0x200u || txHeader.Identifier == 0x141u)) ||
+              (can->Handle == &hfdcan1 &&
+               txHeader.Identifier >= 0x142u && txHeader.Identifier <= 0x144u);
+    if (tracked) {
+        /* Queue and report the same bytes, even if a producer updates the buffer. */
+        memcpy(payload, data, sizeof(payload));
+        data = payload;
+    }
+    if(HAL_FDCAN_AddMessageToTxFifoQ(can->Handle, &txHeader,data) != HAL_OK)
 	{
 			return 0;
 	}
 	else
 	{
+        if (tracked) HostLink_RecordCanCommand(txHeader.Identifier, data, HAL_GetTick());
 		return 1;
 	}		
 }

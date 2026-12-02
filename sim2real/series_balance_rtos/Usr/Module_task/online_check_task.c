@@ -52,12 +52,17 @@ void wheel_online_check()
 	if(wheel_left < 250)
 		wheel_left_online = 1;
 	else 
+{
+wheel_left = 250;
 		wheel_left_online = 0;
+}
 	if(wheel_right < 250)
 		wheel_right_online = 1;
 	else 
+{
+wheel_right = 250;
 		wheel_right_online = 0;
-		
+	}	
 }
 int online_check_count;
 void online_check_task(void *param)

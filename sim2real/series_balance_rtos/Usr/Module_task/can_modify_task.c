@@ -31,9 +31,24 @@ void can_data_modify_task(void *param)
 	{
 		xQueueReceive(can->g_xQueueCan,&rxBuffer_can,portMAX_DELAY);
 		if(can==&can2)
-		MotorRxCallback(*can,rxBuffer_can);//motor
-		if(can==&can1)
-		LK_CanUpdata(can1,rxBuffer_can);
+		{
+			if (rxBuffer_can.Header.IdType == FDCAN_STANDARD_ID &&
+			    rxBuffer_can.Header.Identifier == 0x141U)
+			{
+				LK_CanUpdata(*can,rxBuffer_can);
+			}
+			else
+			{
+				MotorRxCallback(*can,rxBuffer_can);//motor
+			}
+		}
+		if(can==&can1 &&
+		   rxBuffer_can.Header.IdType == FDCAN_STANDARD_ID &&
+		   rxBuffer_can.Header.Identifier >= 0x142U &&
+		   rxBuffer_can.Header.Identifier <= 0x144U)
+		{
+			LK_CanUpdata(*can,rxBuffer_can);
+		}
 
 		uxHighWaterMark_can = uxTaskGetStackHighWaterMark(NULL);
 	}

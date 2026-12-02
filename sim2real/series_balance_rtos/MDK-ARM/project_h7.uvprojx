@@ -338,7 +338,7 @@
             <v6Rtti>0</v6Rtti>
             <VariousControls>
               <MiscControls></MiscControls>
-              <Define>USE_HAL_DRIVER,STM32H750xx</Define>
+              <Define>USE_HAL_DRIVER,STM32H750xx,CLT_FUDAN_VXYZ</Define>
               <Undefine></Undefine>
               <IncludePath>../Core/Inc;../Drivers/STM32H7xx_HAL_Driver/Inc;../Drivers/STM32H7xx_HAL_Driver/Inc/Legacy;../Middlewares/Third_Party/FreeRTOS/Source/include;../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS;../Middlewares/Third_Party/FreeRTOS/Source/portable/RVDS/ARM_CM4F;../Drivers/CMSIS/Device/ST/STM32H7xx/Include;../Drivers/CMSIS/Include;../cubotMiddleware/Drivers;../support;../cubotMiddleware/Devices;../Usr;../support/ARM/DSP/Include;../support/ARM/DSP/Include/dsp;../support/ARM/DSP/Source/BasicMathFunctions;../support/ARM/DSP/Source/CommonTables;../support/ARM/DSP/Source/FastMathFunctions;../support/ARM/DSP/Source/MatrixFunctions;../support/ARM/DSP/Source/QuaternionMathFunctions;../cubotMiddleware/Devices/BMI088;../cubotMiddleware/Devices/MPU6050;../Usr/Module_task;../Joints;../cubotMiddleware/Algorithms;../control;../cubotMiddleware/Algorithms/Matrix;../control/MRAC</IncludePath>
             </VariousControls>
@@ -358,7 +358,7 @@
               <MiscControls></MiscControls>
               <Define></Define>
               <Undefine></Undefine>
-              <IncludePath>..\Core\Inc;../Core/Inc</IncludePath>
+              <IncludePath>..\Core\Inc;../Core/Inc;../Drivers/CMSIS/Include</IncludePath>
             </VariousControls>
           </Aads>
           <LDads>
@@ -710,6 +710,16 @@
           <GroupName>Drivers/STM32H7xx_HAL_Driver</GroupName>
           <Files>
             <File>
+              <FileName>stm32h7xx_hal_tim.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>../Drivers/STM32H7xx_HAL_Driver/Src/stm32h7xx_hal_tim.c</FilePath>
+            </File>
+            <File>
+              <FileName>stm32h7xx_hal_tim_ex.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>../Drivers/STM32H7xx_HAL_Driver/Src/stm32h7xx_hal_tim_ex.c</FilePath>
+            </File>
+            <File>
               <FileName>stm32h7xx_hal_cortex.c</FileName>
               <FileType>1</FileType>
               <FilePath>../Drivers/STM32H7xx_HAL_Driver/Src/stm32h7xx_hal_cortex.c</FilePath>
@@ -956,16 +966,6 @@
                   </Cads>
                 </FileArmAds>
               </FileOption>
-            </File>
-            <File>
-              <FileName>stm32h7xx_hal_tim.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>../Drivers/STM32H7xx_HAL_Driver/Src/stm32h7xx_hal_tim.c</FilePath>
-            </File>
-            <File>
-              <FileName>stm32h7xx_hal_tim_ex.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>../Drivers/STM32H7xx_HAL_Driver/Src/stm32h7xx_hal_tim_ex.c</FilePath>
             </File>
             <File>
               <FileName>stm32h7xx_hal_uart.c</FileName>
@@ -1340,6 +1340,11 @@
               <FilePath>..\Usr\Module_task\joint_task.c</FilePath>
             </File>
             <File>
+              <FileName>host_link.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\Usr\Module_task\host_link.c</FilePath>
+            </File>
+            <File>
               <FileName>gyro_task.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\Usr\Module_task\gyro_task.c</FilePath>
@@ -1348,11 +1353,6 @@
               <FileName>chassis_task.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\Usr\Module_task\chassis_task.c</FilePath>
-            </File>
-            <File>
-              <FileName>check_task.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\Usr\Module_task\check_task.c</FilePath>
             </File>
             <File>
               <FileName>observe_task.c</FileName>
@@ -1380,21 +1380,6 @@
           <GroupName>Module_Control</GroupName>
           <Files>
             <File>
-              <FileName>rl_host.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\control\rl_host.c</FilePath>
-            </File>
-            <File>
-              <FileName>rl_host.h</FileName>
-              <FileType>5</FileType>
-              <FilePath>..\control\rl_host.h</FilePath>
-            </File>
-            <File>
-              <FileName>additional_con.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\control\additional_con.c</FilePath>
-            </File>
-            <File>
               <FileName>torque.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\control\torque.c</FilePath>
@@ -1403,6 +1388,11 @@
               <FileName>vmc.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\control\vmc.c</FilePath>
+            </File>
+            <File>
+              <FileName>rl_pd.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\control\rl_pd.c</FilePath>
             </File>
             <File>
               <FileName>WBR.c</FileName>

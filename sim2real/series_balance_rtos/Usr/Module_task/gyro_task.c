@@ -19,6 +19,7 @@
 #include "task.h"
 #include "et08.h"
 #include "HI04.h"
+#include "host_link.h"
 #include "arm_math.h"
 int gyro_count;//测试执行频率
 void centripetal_force_com(float w);
@@ -32,6 +33,10 @@ void Gyrodata_task(void *param)
 	while(1)
 	{
 		INS_attitude = INS_GetAttitude(IMU_data);//陀螺仪数据获取
+        {
+            float rpy[3] = {INS_attitude->roll, INS_attitude->pitch, INS_attitude->yaw};
+            HostLink_RecordIMU(INS_attitude->gyro, rpy, INS_attitude->q, INS_attitude->accel, HAL_GetTick());
+        }
 		gyro_count++;
 		//centripetal_force_com(INS_attitude->yaw_speed);
 		//vTaskDelay(1);

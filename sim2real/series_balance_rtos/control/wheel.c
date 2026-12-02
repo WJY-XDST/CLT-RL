@@ -6,7 +6,6 @@
 #include "mpu6050.h"
 #include "vmc.h"
 #include "WBR.h"
-#include "additional_con.h"
 #include "all_init.h"
 #include "torque.h"
 
@@ -63,7 +62,7 @@ void Angular_accum(wheel* Wheel)
 
 void S_count(wheel* Wheel,RC_Ctrl* rc_ctrl)//里程处理
 {
-	if(rc_ctrl->isOnline == 1 && groundoff_flag == 0 && jump_flag < 1 && lqr_flag ==1)//初步计算
+	if(rc_ctrl->isOnline == 1 && RL_flag ==1)//初步计算
 	{
 
 		Wheel->S_L_dot = -(Wheel->Motors3508.motor[0].Data.SpeedRPM) * 0.006643 * 0.06;//0.06轮半径
@@ -71,7 +70,7 @@ void S_count(wheel* Wheel,RC_Ctrl* rc_ctrl)//里程处理
 		Wheel->S_dot = (Wheel->S_L_dot + Wheel->S_R_dot) / 2;
 		Wheel->S += Wheel->S_dot * 0.002;	   
     }
-  else if(rc_ctrl->isOnline == 0 || lqr_flag == 0)//离线清零
+  else if(rc_ctrl->isOnline == 0 || RL_flag == 0)//离线清零
   {
       Wheel->S_joint[0].angle=0;
       Wheel->S_joint[1].angle=0;
@@ -93,39 +92,4 @@ void zerotorque_3508()
 {
     MotorFillData(&Wheel.Motors3508.motor[0],0);
     MotorFillData(&Wheel.Motors3508.motor[1],0);
-}
-
-/*倒地或不立时的底盘控制*/
-int target_move=0;//目标速度
-void benchchassis_conrol(wheel* Wheel,RC_Ctrl* rc_ctrl)
-{
-    if(lqr_flag == 0 && fire_flag == 0 && rc_ctrl->isOnline == 1)
-	{
-
-		
-		if(rc_ctrl->rc.ch1>=1074)
-			target_move=(follow_target_com/90)*11*(rc_ctrl->rc.ch1-1024);
-		else if(rc_ctrl->rc.ch1<=974)
-			target_move=(follow_target_com/90)*11*(rc_ctrl->rc.ch1-1024);
-		else
-			target_move=0;
-		
-//		Wheel->Motors3508.motor[0].Data.Output= BasePID_SpeedControl(&pid_chassis_move,target_move+140*(Yaw_motor_angle-follow_target_com),Wheel->Motors3508.motor[0].Data.SpeedRPM);
-//		Wheel->Motors3508.motor[1].Data.Output= BasePID_SpeedControl(&pid_chassis_move,-target_move+140*(Yaw_motor_angle-follow_target_com),Wheel->Motors3508.motor[1].Data.SpeedRPM);
-		Wheel->Motors3508.motor[0].Data.Output= BasePID_SpeedControl(&pid_chassis_move,(-(rc_ctrl->rc.ch1-1024)-(rc_ctrl->rc.ch2-1024))*2,Wheel->Motors3508.motor[0].Data.SpeedRPM);
-		Wheel->Motors3508.motor[1].Data.Output= BasePID_SpeedControl(&pid_chassis_move,(rc_ctrl->rc.ch1-1024-(rc_ctrl->rc.ch2-1024))*2,Wheel->Motors3508.motor[1].Data.SpeedRPM);
-		if( Wheel->Motors3508.motor[0].Data.Output>8000)
-			  Wheel->Motors3508.motor[0].Data.Output=8000;
-		if( Wheel->Motors3508.motor[0].Data.Output<-8000)
-			 Wheel->Motors3508.motor[0].Data.Output=-8000;
-		if( Wheel->Motors3508.motor[1].Data.Output>8000)
-			 Wheel->Motors3508.motor[1].Data.Output=8000;
-		if( Wheel->Motors3508.motor[1].Data.Output<-8000)
-			 Wheel->Motors3508.motor[1].Data.Output=-8000;
-
-		MotorFillData(&Wheel->Motors3508.motor[0], Wheel->Motors3508.motor[0].Data.Output);
-		MotorFillData(&Wheel->Motors3508.motor[1], Wheel->Motors3508.motor[1].Data.Output);
-
-   }
-
 }

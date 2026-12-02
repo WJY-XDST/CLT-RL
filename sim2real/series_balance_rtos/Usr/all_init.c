@@ -31,13 +31,13 @@
 #include "gyro_task.h"
 #include "joint_task.h"
 #include "chasis_task.h"
-#include "check_task.h"
 #include "observe_task.h"
 #include "INS_task.h"
 #include "stp_task.h"
 #include "can_modify_task.h"
 #include "online_check_task.h"
 #include "LK_motor.h"
+#include "host_link.h"
 
 /*和freertos相关*/
 #include "cmsis_os.h"
@@ -51,12 +51,6 @@
 //static QueueHandle_t g_xQueueCan2;/*队列2*/
 
 /*结构体变量初始化*/
-BasePID_Object Turn_PID;
-BasePID_Object pid_roll_compen;
-BasePID_Object pid_chassis_follow;//底盘跟随pid
-BasePID_Object pid_chassis_move;//底盘不lqr控制pid
-BasePID_Object pid_legright,pid_legleft;//腿长pid
-BasePID_Object pid_lqr_reset;//腿部复位pid
 /*函数初始化*/
 void MPU_init(void)
 {
@@ -98,7 +92,10 @@ void All_init(void)
     
     /*初始化串口队列*/
     uart7.g_xQueueUart = xQueueCreate(10, sizeof(uart7_buffer));
-    uart8.g_xQueueUart = xQueueCreate(10, sizeof(uart8_buffer));
+    /* UART8 copies diagnostic bytes; do not create the old HI04 queue. */
+    uart8.g_xQueueUart = xQueueCreateStatic(HOST_LINK_QUEUE_DEPTH,
+        sizeof(HostLink_RxMessage), HostLink_RxQueueStorage, &HostLink_RxQueueControl);
+    if (uart8.g_xQueueUart == NULL) Error_Handler();
     uart1.g_xQueueUart = xQueueCreate(10, sizeof(ET08_Rxbuffer));
 
     /*串口任务*/
@@ -110,21 +107,23 @@ void All_init(void)
     UARTx_Init(&huart7,stp_callback);
     UART_ENABLE_IT(&uart7,&uart7_buffer);
 
-    /*pid初始化*/
+    /* Initialize diagnostics before enabling its interrupts/DMA. No motor permission. */
+    HostLink_Init();
+    if (huart8.Instance != UART8 || huart8.Init.BaudRate != HOST_LINK_BAUD ||
+        huart8.Init.WordLength != UART_WORDLENGTH_8B ||
+        huart8.Init.StopBits != UART_STOPBITS_1 || huart8.Init.Parity != UART_PARITY_NONE ||
+        huart8.Init.HwFlowCtl != UART_HWCONTROL_NONE ||
+        huart8.hdmarx == NULL || huart8.hdmatx == NULL ||
+        huart8.hdmarx->Instance != DMA1_Stream6 || huart8.hdmatx->Instance != DMA1_Stream7 ||
+        huart8.hdmarx->Init.Mode != DMA_NORMAL) Error_Handler();
+    UARTx_Init(&huart8, HostLink_RxCallback);
+    uart8.DmaCacheMaintenance = 1;
+    UART_ENABLE_IT(&uart8, &HostLink_rx_buffer);
+    if (uart8.RxStatus != HAL_OK) Error_Handler();
 
-
-    BasePID_Init(&pid_legleft,6000,2,22000,0.03);//5000,15,10000,0.03
-    BasePID_Init(&pid_legright,6000,2,22000,0.03);
-
-    //BasePID_Init(&Turn_PID,4,0,20,0);//转向控制PID，不用
-    BasePID_Init(&pid_roll_compen, -0.01, 0.00000, 0, 0);//roll补偿
-
-    BasePID_Init(&pid_chassis_follow , 0.9 , 0.0, 80, 0);//平衡底盘跟随
-    BasePID_Init(&pid_chassis_move , 1 , 0.001, 0.1, 0);//倒下平衡跟随
-    
     /*电机初始化*/
     wheel_joint_Init(&Wheel ,CAN2);
-	  LK_MotorInit(&lkmotor[0], 51904,CAN1,1);
+	  LK_MotorInit(&lkmotor[0], 51904,CAN2,1);
 	  LK_MotorInit(&lkmotor[1], 37894,CAN1,2);
 	  LK_MotorInit(&lkmotor[2], 11792,CAN1,3);
 	  LK_MotorInit(&lkmotor[3], 14533,CAN1,4);
@@ -136,7 +135,6 @@ void All_init(void)
     
     /*连杆参数初始化*/
     link_length_init(&VMC_joint_left,&VMC_joint_right);
-    model_matrix_init();
 
 		UART_Receive_DMA(&uart1, &ET08_Rxbuffer);
 		UART_Receive_DMA(&uart7, &uart7_buffer);
@@ -156,17 +154,17 @@ void start_task_freertos(void *params)/*在这创建任务*/
     xTaskCreate(joint_task, "jointtask", 192, NULL, osPriorityNormal, NULL);
 //    /*创建底盘任务*/
     xTaskCreate(chassis_task, "chassistask", 256, NULL, osPriorityNormal+1, NULL);
-    xTaskCreate(addition_task, "additiontask", 128, NULL, osPriorityNormal, NULL);//创建底盘其余功能任务
 //    /*创建测距任务*/
     xTaskCreate(STP_task, "stptask", 128, NULL, osPriorityNormal, NULL);//创建测距任务
 //    /*模块离线判断任务*/
-//    xTaskCreate(online_check_task, "onlinetask", 128, NULL, osPriorityNormal-1, NULL);
+    xTaskCreate(online_check_task, "onlinetask", 128, NULL, osPriorityNormal-1, NULL);
 //    /*滤波任务*/
     xTaskCreate(Observe_task, "observetask", 128, NULL, osPriorityNormal+1, NULL);
 //    /*MRAC*/
 //    //xTaskCreate(mrac_task, "mractask", 512*10, NULL, osPriorityNormal+1, NULL);
 //    /*遥控器*/
     xTaskCreate(ET08_task, "et08task", 128, NULL, osPriorityNormal+1, NULL);
+    if (HostLink_StartTask() != pdPASS) Error_Handler();
 
 
 }

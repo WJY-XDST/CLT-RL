@@ -32,6 +32,7 @@
 		********************************************************************************
 	*/
 #include "et08.h"
+#include "host_link.h"
 
 	RC_Ctrl rc_Ctrl={
 		.isUnpackaging = 0,
@@ -90,6 +91,11 @@ void ET08_online_protection(RC_Ctrl* rc_ctrl)
 			xQueueReceive(uart1.g_xQueueUart,&RecBuffer,portMAX_DELAY);
 			ET08_DataUnpack(&rc_Ctrl, RecBuffer,ET08_rxBufferLengh);  //< callback函数由格式限制
 			ET08_online_protection(&rc_Ctrl);
+            if (RecBuffer[0] == 0x0f) {
+                uint16_t channels[4] = {rc_Ctrl.rc.ch0, rc_Ctrl.rc.ch1, rc_Ctrl.rc.ch2, rc_Ctrl.rc.ch3};
+                uint8_t switches[4] = {rc_Ctrl.rc.sA, rc_Ctrl.rc.s1, rc_Ctrl.rc.s2, rc_Ctrl.rc.sD};
+                HostLink_RecordRemote(channels, switches, rc_Ctrl.isOnline, HAL_GetTick());
+            }
 		}
 	
 	}

@@ -8,8 +8,9 @@
 | `MDK-ARM/project_h7.uvprojx` | Keil 工程入口。 |
 | `Core/`、`Drivers/`、`Middlewares/` | 启动、HAL、外设与系统依赖。 |
 | `Usr/` | 应用初始化和任务。 |
-| `control/` | 原控制代码及 `rl_host.c`、`rl_host.h` 上下位机交互模块。 |
+| `Usr/Module_task/host_link.c` | UART8 观测发送、遥测和动作接收。 |
+| `control/rl_pd.c` | 执行下位机位置 PD、轮速控制和力矩限制。 |
 
-当前交互接口使用 USART3，PD8 TX、PD9 RX，2,000,000 baud、8N1；CubeMX 配置和 `usart.c` 已同步。协议、字段顺序及单位见 [上位机通信协议](../jetson_nx/PROTOCOL.md)。
+当前接口使用 UART8，PE1 TX、PE0 RX，2,000,000 baud、8N1。每 10 ms 发送 25 维本体观测，接收 NX 返回的 6 路动作。字段顺序、单位和缩放见 [三轴速度估计部署配置](control/FUDAN_VXYZ.md)。
 
-`rl_host.c/.h` 提供通信解析、状态回传和力矩请求接口，尚未替换 `joint_task` 的实际电机输出链。目录整理没有修改下位机控制代码，也没有编译、烧录或使能电机。
+`joint_task.c` 根据遥控器和起立准备状态决定是否执行动作。下位机会停止采用过期的动作。

@@ -51,7 +51,6 @@ void Angular_accum(wheel* Wheel);//실똑작속변鑒
 void S_count(wheel* Wheel,RC_Ctrl* rc_ctrl);
 void zerotorque_3508();
 
-void benchchassis_conrol(wheel* Wheel,RC_Ctrl* rc_ctrl);
 
 
 #endif

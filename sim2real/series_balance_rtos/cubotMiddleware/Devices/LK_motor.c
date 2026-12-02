@@ -1,4 +1,5 @@
 #include "LK_motor.h"
+#include "host_link.h"
 #include "online_check_task.h"
 
 /*和freertos相关*/
@@ -50,6 +51,7 @@ void LK_MotorInit(LK_Motor* motor, uint16_t ecd_Offset,CanNumber canx, uint16_t 
 {
 
 	motor->id         = id;
+	motor->can        = (canx == CAN2) ? &can2 : &can1;
 	motor->ecd_offset = ecd_Offset;
 
 	motor->txBufferforData.Identifier = 0x140 + id;
@@ -104,11 +106,24 @@ static void MotorEcdtoAngle(LK_Motor* motor)
 
 void LK_CanUpdata(CAN_Object canx,CAN_RxBuffer can)
 {
-    static uint8_t i = 0; 
+    uint32_t i;
+
+    if (can.Header.IdType != FDCAN_STANDARD_ID ||
+        can.Header.RxFrameType != FDCAN_DATA_FRAME ||
+        can.Header.DataLength != FDCAN_DLC_BYTES_8 ||
+        can.Header.Identifier < 0x141U ||
+        can.Header.Identifier > 0x144U)
+    {
+        return;
+    }
  //get motor id 
 	if(can.Data[0] == 0xA1 || can.Data[0] == 0xA2 || can.Data[0] == 0x9C)//0x9C
 	{
 							i                 = can.Header.Identifier - 0x141; 
+		if (lkmotor[i].can == NULL || lkmotor[i].can->Handle != canx.Handle)
+		{
+			return;
+		}
 			lkmotor[i].temperature    = can.Data[1];
 			lkmotor[i].torque_current = ((int16_t)((can.Data[2])|(can.Data[3]<<8))) * 0.016113f;
 			lkmotor[i].speed          = (int16_t)((can.Data[4]|(can.Data[5]<<8)))/6;//1dps
@@ -120,6 +135,9 @@ void LK_CanUpdata(CAN_Object canx,CAN_RxBuffer can)
 //					lkmotor[i].angle       = (lkmotor[i].ecd - lkmotor[i].ecd_offset) * 360.0f / EcdFullRange_LK; 
 					lkmotor[i].speed_rpm   = (lkmotor[i].speed / 6.0f);
 					lkmotor[i].torque      = lkmotor[i].torque_current * 1.078f;
+        HostLink_RecordJoint((uint8_t)i, lkmotor[i].angle, (float)lkmotor[i].speed,
+            (uint16_t)lkmotor[i].Rawecd, (int16_t)(can.Data[4] | (can.Data[5] << 8)),
+            (int16_t)(can.Data[2] | (can.Data[3] << 8)), HAL_GetTick());
 		lkmotor[i].online_cnt = 0;
 	}
 }
@@ -151,7 +169,7 @@ void LK_MotorFillData(LK_Motor* motor,float torque)
 
 void LK_Motor_CanOutput(LK_Motor* motor)//单电机
 {
-			CAN_Send(&can1, &motor->txBufferInTortque);
+			CAN_Send(motor->can, &motor->txBufferInTortque);
 }	
 
 void LK_MotorFillDataInSpeed(LK_Motor* motor,float speed)//单电机
@@ -166,10 +184,10 @@ void LK_MotorFillDataInSpeed(LK_Motor* motor,float speed)//单电机
 }
 void LK_Motor_CanOutputInSpeed(LK_Motor* motor)//单电机
 {
-			CAN_Send(&can1, &motor->txBufferInSpeed);
+			CAN_Send(motor->can, &motor->txBufferInSpeed);
 }
 void LK_Motor_GBCanOutput(void)//多电机
 {
-			CAN_Send(&can1, &txBufferInLKGB);
+			CAN_Send(lkmotor[0].can, &txBufferInLKGB);
 }
 

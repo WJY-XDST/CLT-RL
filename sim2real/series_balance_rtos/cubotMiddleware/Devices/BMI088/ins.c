@@ -18,7 +18,6 @@
 #include "fast_math_functions.h"
 #include "quaternions_EKF.h"
 #include "gyro_task.h"
-extern float pitch_com;
 Attitude_t *INS_attitude;
 IMU_InitData_t *IMU_data;
  INS_t ins                           = {0};

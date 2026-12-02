@@ -13,20 +13,8 @@
 
 
 void torque_motor3508(wheel* Wheel,float torquel,float torquer);
-void torque_motorDM(VMC_joint* vmcl,VMC_joint* vmcr);
-void Length_control(VMC_joint* vmc);
-void F0_control(VMC_joint* vmc);
-void turn_control();
-void torque_MIT_DM(VMC_joint* vmcl,VMC_joint* vmcr);
-void torque_LK(VMC_joint* vmcl,VMC_joint* vmcr);
+void torque_LK(VMC_joint* vmcl,VMC_joint* vmcr,const float rl_efforts[6]);
 
 extern int leg_flag;
-extern float length_target;
-extern float roll_compen;//roll²¹³¥
-
-
-extern int8_t dance_flag;
-extern float spring_feedforwardl;//Æøµ¯»ÉÇ°À¡
-extern float spring_feedforwardr;
 
 #endif

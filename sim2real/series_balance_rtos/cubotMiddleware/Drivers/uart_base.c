@@ -79,8 +79,56 @@ void UARTx_Init(UART_HandleTypeDef* handle, UART_RxIdleCallback rxIdleCallback)
 /**
   * @brief  串口设备中断函数，执行中断DMA操作，调用串口用户回调函数 
   */
+/* Opt-in DMA/cache path. Legacy UART1/UART7 behavior remains unchanged. */
+static void UART_CachedIdle_Handler(UART_Object *uart, UART_RxBuffer *rxBuffer)
+{
+    uint32_t remaining;
+    uint16_t received;
+    if (uart->Handle == NULL || uart->Handle->hdmarx == NULL ||
+        rxBuffer == NULL || rxBuffer->Data == NULL) return;
+    if (__HAL_UART_GET_FLAG(uart->Handle, UART_FLAG_IDLE) == RESET) return;
+    __HAL_UART_CLEAR_IDLEFLAG(uart->Handle);
+    /* Leave hardware errors for HAL_UART_IRQHandler and its error callback. */
+    if (__HAL_UART_GET_FLAG(uart->Handle, UART_FLAG_ORE) != RESET ||
+        __HAL_UART_GET_FLAG(uart->Handle, UART_FLAG_NE) != RESET ||
+        __HAL_UART_GET_FLAG(uart->Handle, UART_FLAG_FE) != RESET ||
+        __HAL_UART_GET_FLAG(uart->Handle, UART_FLAG_PE) != RESET) {
+        uart->RxStatus = HAL_ERROR;
+        return;
+    }
+    /* DMAStop also aborts TX. Stop only RX to preserve full-duplex frames. */
+    uart->RxStatus = HAL_UART_AbortReceive(uart->Handle);
+    if (uart->RxStatus != HAL_OK) return;
+    remaining = __HAL_DMA_GET_COUNTER(uart->Handle->hdmarx);
+    if (remaining > rxBuffer->Size) {
+        uart->RxStatus = HAL_ERROR;
+        return;
+    }
+    received = rxBuffer->Size - (uint16_t)remaining;
+    SCB_InvalidateDCache_by_Addr((uint32_t *)rxBuffer->Data, rxBuffer->Size);
+    if (received && uart->RxIdleCallback != NULL)
+        uart->RxIdleCallback(rxBuffer->Data, received);
+    UART_Receive_DMA(uart, rxBuffer);
+}
+
+void UART_RxComplete_Handler(UART_Object *uart, UART_RxBuffer *rxBuffer)
+{
+    if (uart == NULL || !uart->DmaCacheMaintenance || uart->Handle == NULL ||
+        uart->Handle->hdmarx == NULL || rxBuffer == NULL || rxBuffer->Data == NULL ||
+        uart->Handle->hdmarx->Init.Mode != DMA_NORMAL ||
+        __HAL_DMA_GET_COUNTER(uart->Handle->hdmarx) != 0) return;
+    SCB_InvalidateDCache_by_Addr((uint32_t *)rxBuffer->Data, rxBuffer->Size);
+    if (uart->RxIdleCallback != NULL)
+        uart->RxIdleCallback(rxBuffer->Data, rxBuffer->Size);
+    UART_Receive_DMA(uart, rxBuffer);
+}
+
 void UART_Idle_Handler(UART_Object* uart, UART_RxBuffer* rxBuffer)
 {
+    if (uart != NULL && uart->DmaCacheMaintenance) {
+        UART_CachedIdle_Handler(uart, rxBuffer);
+        return;
+    }
 	assert_param(uart != NULL);
 	
 	uint16_t usart_rx_num;
@@ -109,6 +157,19 @@ void UART_Idle_Handler(UART_Object* uart, UART_RxBuffer* rxBuffer)
   */
 void UART_Receive_DMA(UART_Object* uart, UART_RxBuffer* rxBuffer)
 {
+    if (uart != NULL && uart->DmaCacheMaintenance) {
+        if (uart->Handle == NULL || uart->Handle->hdmarx == NULL ||
+            rxBuffer == NULL || rxBuffer->Data == NULL || rxBuffer->Size == 0 ||
+            ((uintptr_t)rxBuffer->Data & 31u) || (rxBuffer->Size & 31u)) {
+            uart->RxStatus = HAL_ERROR;
+            return;
+        }
+        SCB_CleanInvalidateDCache_by_Addr((uint32_t *)rxBuffer->Data, rxBuffer->Size);
+        uart->RxStatus = HAL_UART_Receive_DMA(uart->Handle, rxBuffer->Data, rxBuffer->Size);
+        if (uart->RxStatus == HAL_OK)
+            __HAL_DMA_DISABLE_IT(uart->Handle->hdmarx, DMA_IT_HT);
+        return;
+    }
 	HAL_UART_Receive_DMA(uart->Handle, rxBuffer->Data, rxBuffer->Size);
 //	__HAL_UART_ENABLE_IT(uart->Handle, UART_IT_IDLE);   		//<开启中断前分配回调比较好
 } 
@@ -119,6 +180,14 @@ void UART_Receive_DMA(UART_Object* uart, UART_RxBuffer* rxBuffer)
   */
 void UART_ENABLE_IT(UART_Object* uart, UART_RxBuffer* rxBuffer)
 {
+    if (uart != NULL && uart->DmaCacheMaintenance) {
+        UART_Receive_DMA(uart, rxBuffer);
+        if (uart->RxStatus == HAL_OK) {
+            __HAL_UART_CLEAR_IDLEFLAG(uart->Handle);
+            __HAL_UART_ENABLE_IT(uart->Handle, UART_IT_IDLE);
+        }
+        return;
+    }
 	HAL_UART_Receive_DMA(uart->Handle, rxBuffer->Data, rxBuffer->Size);
 	__HAL_UART_ENABLE_IT(uart->Handle, UART_IT_IDLE);   		//<开启中断前分配回调比较好
 } 
@@ -128,6 +197,12 @@ void UART_ENABLE_IT(UART_Object* uart, UART_RxBuffer* rxBuffer)
   */
 uint32_t UART_Send(UART_Object* uart,UART_TxBuffer* txBuffer)
 {
+    if (uart != NULL && uart->DmaCacheMaintenance) {
+        if (txBuffer == NULL || txBuffer->Data == NULL || txBuffer->DataSize == 0 ||
+            ((uintptr_t)txBuffer->Data & 31u)) return HAL_ERROR;
+        SCB_CleanDCache_by_Addr((uint32_t *)txBuffer->Data,
+                              (txBuffer->DataSize + 31u) & ~31u);
+    }
 	return HAL_UART_Transmit_DMA(uart->Handle,txBuffer->Data, txBuffer->DataSize);
 }
 

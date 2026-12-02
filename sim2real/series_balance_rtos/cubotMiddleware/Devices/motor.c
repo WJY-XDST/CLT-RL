@@ -43,6 +43,7 @@
   * through your new brief.		
 ***********************************************************************************/
 #include "motor.h"
+#include "host_link.h"
 /*add*/
 #include "online_check_task.h"
 /*和freertos相关*/
@@ -347,9 +348,9 @@ static Motor* MotorFind(uint16_t canid, CAN_Object canx)
 		motor = list_entry(node, Motor, list);  //< 输入链表头部所在结点、被嵌入链表的结构体类型、被嵌入链表的结构体类型中链表结点的名称：即可返回嵌入头部所在结点的结构体
 		if (motor->Param.CanId == canid)
 		{
-			if(canid == 0x201)
+			if(canid == 0x202)
 				wheel_left = 0;
-			if(canid == 0x203)
+			if(canid == 0x201)
 				wheel_right = 0;
 	    if(canid == 0x301)
         left_leg_cnt=0;
@@ -377,6 +378,9 @@ void MotorRxCallback(CAN_Object canx, CAN_RxBuffer rxBuffer)
 	if(temp_motor != NULL)
 	{
 		temp_motor->MotorUpdate(&temp_motor->Data, rxBuffer);
+        if (canx.Handle == can2.Handle && (id == 0x202u || id == 0x201u))
+            HostLink_RecordWheel(id == 0x202u ? 0u : 1u, (float)temp_motor->Data.SpeedRPM,
+                                 temp_motor->Data.TorqueCurrent, HAL_GetTick());
 
     if(id >= 0x301 && id <= 0x308)
 	{

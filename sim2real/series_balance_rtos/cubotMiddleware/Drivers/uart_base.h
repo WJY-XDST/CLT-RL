@@ -45,6 +45,8 @@ typedef struct
 	UART_HandleTypeDef* Handle;
 	UART_RxIdleCallback RxIdleCallback;
     QueueHandle_t g_xQueueUart;	
+    uint8_t DmaCacheMaintenance; /* Opt in: AXI buffers, RX-only IDLE abort. */
+    volatile HAL_StatusTypeDef RxStatus;
 }UART_Object;
 
 
@@ -81,6 +83,7 @@ uint32_t UART_Send(UART_Object* uart, UART_TxBuffer* txBuffer);
   * @retval 
   */
 void UART_Idle_Handler(UART_Object* uart, UART_RxBuffer* rxBuffer);
+void UART_RxComplete_Handler(UART_Object* uart, UART_RxBuffer* rxBuffer);
 
 
 /**

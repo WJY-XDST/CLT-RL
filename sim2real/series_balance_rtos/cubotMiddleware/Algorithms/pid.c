@@ -1,8 +1,6 @@
 #include "pid.h"
 #include "et08.h"
 #include "filter.h"
-#include "WBR.h"
-#include "additional_con.h"
 /**
   * @brief  限幅
   */
@@ -155,55 +153,6 @@ float BasePID_PowerControl(BasePID_Object* base_pid, float Chassis_Power_Buffer,
 	return base_pid->Out;
 }
 
-float TARget_length_l,TARget_length_r;
-float BasePID_lengthControl_l(BasePID_Object* base_pid, float target_length,float roll_com, float length)
-{
-	if(TARget_length_l<target_length)
-		TARget_length_l+=0.0004;
-	if(TARget_length_l>target_length)
-		TARget_length_l-=0.0004;
-	base_pid->Error = TARget_length_l-roll_com- length;
-	base_pid->KpPart = base_pid->Error * base_pid->Kp;
-	base_pid->KdPart = (base_pid->Error-base_pid->LastError) * base_pid->Kd;
-	base_pid->KiPart += base_pid->Error * base_pid->Ki;
-	if(base_pid->Error > base_pid->KiPartDetachment)
-	{
-		base_pid->KiPart = 0;
-	}
-	else if(base_pid->Error < -(base_pid->KiPartDetachment))
-	{
-		base_pid->KiPart = 0;
-	}
-	base_pid->Out = (base_pid->KpPart + base_pid->KdPart + base_pid->KiPart);
-	base_pid->LastError=base_pid->Error;
-	return base_pid->Out;
-}
-
-float BasePID_lengthControl_r(BasePID_Object* base_pid, float target_length,float roll_com, float length)
-{
-	if(TARget_length_r<target_length)
-		TARget_length_r+=0.0004;
-	if(TARget_length_r>target_length)
-		TARget_length_r-=0.0004;
-	base_pid->Error = TARget_length_r+roll_com- length;
-	base_pid->KpPart = base_pid->Error * base_pid->Kp;
-	base_pid->KdPart = (base_pid->Error-base_pid->LastError) * base_pid->Kd;
-
-		base_pid->KiPart += base_pid->Error * base_pid->Ki;
-	if(base_pid->Error > base_pid->KiPartDetachment)
-	{
-		base_pid->KiPart = 0;
-	}
-	else if(base_pid->Error < -(base_pid->KiPartDetachment))
-	{
-		base_pid->KiPart = 0;
-	}
-
-	base_pid->Out = (base_pid->KpPart + base_pid->KdPart + base_pid->KiPart);
-	base_pid->LastError=base_pid->Error;
-	return base_pid->Out;
-}
-/*转向控制测试*/
 float BasePID_Turncontrol(BasePID_Object* base_pid, float taget_yaw, float yaw,float yaw_speed)
 {
 	base_pid->Error = taget_yaw - yaw;
@@ -211,41 +160,5 @@ float BasePID_Turncontrol(BasePID_Object* base_pid, float taget_yaw, float yaw,f
 	base_pid->KdPart = -yaw_speed * base_pid->Kd;
 	
 	base_pid->Out = base_pid->KpPart + base_pid->KdPart;
-	return base_pid->Out;
-}
-/**
-  * @brief 单环比例积分roll控制   
-  */
-float BasePID_rollControl(BasePID_Object* base_pid, float target_length, float length)
-{
-	base_pid->Error = target_length - length;
-	base_pid->KpPart = base_pid->Error * base_pid->Kp;
-	if(fabs(base_pid->Error) < 0.5)
-		base_pid->Error = 0;
-	if(lqr_ready_flag==1)
-	{
-		base_pid->KiPart += base_pid->Error * base_pid->Ki;
-	}
-	else 
-	{
-		base_pid->KiPart =0;
-	}
-	if(autojump_double_flag==1||nextjump_flag!=1||groundoff_flag==1)
-		base_pid->KiPart = 0;
-	
-	if(base_pid->KiPart > 0.1)
-		base_pid->KiPart = 0.1;
-	if(base_pid->KiPart < -0.1)
-		base_pid->KiPart = -0.1;
-	
-	
-	
-	base_pid->Out = base_pid->KpPart+base_pid->KiPart;
-	
-	if(base_pid->Out > 0.2)
-		base_pid->Out = 0.2;
-	if(base_pid->Out < -0.2)
-		base_pid->Out = -0.2;
-	
 	return base_pid->Out;
 }

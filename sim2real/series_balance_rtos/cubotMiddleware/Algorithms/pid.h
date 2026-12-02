@@ -72,13 +72,9 @@ int32_t BasePID_HoldControl(BasePID_Object* base_pid, float target_angle, float 
 float BasePID_PowerControl(BasePID_Object* base_pid, float Chassis_Power_Buffer, float Chassis_Power);
 
 
-float BasePID_lengthControl_l(BasePID_Object* base_pid, float target_length, float roll_com,float length);
-float BasePID_lengthControl_r(BasePID_Object* base_pid, float target_length, float roll_com,float length);
 
-float BasePID_rollControl(BasePID_Object* base_pid, float target_length, float length);
 int32_t BasePID_FollowControl(BasePID_Object* base_pid, float target_angle, float feedback_angle, float feedback_angle_speed);
 float BasePID_Turncontrol(BasePID_Object* base_pid, float taget_yaw, float yaw,float yaw_speed);
-float BasePID_rollControl(BasePID_Object* base_pid, float target_length, float length);
 
 #endif
 

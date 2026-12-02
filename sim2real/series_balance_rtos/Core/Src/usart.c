@@ -23,8 +23,8 @@
 /* USER CODE BEGIN 0 */
 
 #include "stdio.h"
+#include "host_link.h"
 #include "stdarg.h"
-#include "rl_host.h"
 
 uint8_t Usart2_TxBuffer[192];
 
@@ -205,7 +205,7 @@ void MX_UART8_Init(void)
 
   /* USER CODE END UART8_Init 1 */
   huart8.Instance = UART8;
-  huart8.Init.BaudRate = 460800;
+  huart8.Init.BaudRate = 2000000;
   huart8.Init.WordLength = UART_WORDLENGTH_8B;
   huart8.Init.StopBits = UART_STOPBITS_1;
   huart8.Init.Parity = UART_PARITY_NONE;
@@ -337,7 +337,7 @@ void MX_USART3_UART_Init(void)
 
   /* USER CODE END USART3_Init 1 */
   huart3.Instance = USART3;
-  huart3.Init.BaudRate = 2000000;
+  huart3.Init.BaudRate = 115200;
   huart3.Init.WordLength = UART_WORDLENGTH_8B;
   huart3.Init.StopBits = UART_STOPBITS_1;
   huart3.Init.Parity = UART_PARITY_NONE;
@@ -1211,14 +1211,16 @@ void HAL_UART_MspDeInit(UART_HandleTypeDef* uartHandle)
 
 /* USER CODE BEGIN 1 */
 
-void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t size)
+void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart)
 {
-  if (huart == &huart3) RLHost_Uart3RxEvent(size);
+    if (huart == &huart8)
+        UART_RxComplete_Handler(&uart8, &HostLink_rx_buffer);
 }
 
 void HAL_UART_ErrorCallback(UART_HandleTypeDef *huart)
 {
-  if (huart == &huart3) RLHost_Uart3Error();
+    if (huart == &huart8)
+        HostLink_ErrorFromISR(huart->ErrorCode);
 }
 
 /* USER CODE END 1 */

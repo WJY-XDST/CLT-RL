@@ -30,6 +30,7 @@ typedef struct
 	CAN_TxBuffer txBufferInTortque;
 	float kp;
 	float kd;
+	CAN_Object *can;
 
 }LK_Motor;
 

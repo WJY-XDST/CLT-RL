@@ -133,9 +133,9 @@ virtualFolder:
     - name: module_task
       files:
         - path: ../Usr/Module_task/joint_task.c
+        - path: ../Usr/Module_task/host_link.c
         - path: ../Usr/Module_task/gyro_task.c
         - path: ../Usr/Module_task/chassis_task.c
-        - path: ../Usr/Module_task/check_task.c
         - path: ../Usr/Module_task/observe_task.c
         - path: ../Usr/Module_task/stp_task.c
         - path: ../Usr/Module_task/can_modify_task.c
@@ -143,10 +143,10 @@ virtualFolder:
       folders: []
     - name: Module_Control
       files:
-        - path: ../control/additional_con.c
         - path: ../control/torque.c
         - path: ../control/vmc.c
         - path: ../control/WBR.c
+        - path: ../control/rl_pd.c
         - path: ../control/wheel.c
         - path: ../control/interboard.c
         - path: ../control/power_con.cpp

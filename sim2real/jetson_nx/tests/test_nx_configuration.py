@@ -1,5 +1,6 @@
 import ast
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -11,6 +12,7 @@ from wheelleg_deploy.configuration import run_options,mcu_initializer,mcu_settin
 from wheelleg_deploy.numpy_policy import NumpyPolicy
 
 ROOT=Path(__file__).resolve().parents[1]
+BUNDLE=Path(os.environ.get("CLT_NX_TEST_BUNDLE", str(ROOT/"bundles/selected_nx_policy")))
 
 
 def arguments(**values):
@@ -40,15 +42,19 @@ class ConfigurationTests(unittest.TestCase):
         for path in (ROOT/"wheelleg_deploy").glob("*.py"):
             ast.parse(path.read_text(),filename=str(path),feature_version=(3,8))
 
-    @unittest.skipUnless((ROOT/"bundles/selected_nx_policy/manifest.json").exists(),"Selected bundle required")
+    @unittest.skipUnless((BUNDLE/"runtime_config.json").is_file(), "Legacy torque bundle required")
     def test_generated_mcu_settings_and_c_initializer_match(self):
-        policy=NumpyPolicy(ROOT/"bundles/selected_nx_policy")
+        policy=NumpyPolicy(BUNDLE)
         cfg=mcu_settings(policy)
         self.assertEqual(cfg["contract_sha256"],policy.metadata["contract_sha256"])
         for value,expected in zip(cfg["torque_limit_nm"],[35.574,35.574,4.80944,35.574,35.574,4.80944]):
             self.assertAlmostEqual(value,expected,places=12)
-        self.assertEqual(cfg["command_min"][0],-.8)
-        self.assertEqual(cfg["command_max"][0],.8)
+        if "CLT_NX_TEST_BUNDLE" not in os.environ:
+            self.assertEqual(cfg["command_min"][0],-1.8)
+            self.assertEqual(cfg["command_max"][0],1.8)
+        else:
+            self.assertLessEqual(cfg["command_min"][0], policy.cfg["commands"]["ranges_reverse_lin_vel_x"][0])
+            self.assertGreaterEqual(cfg["command_max"][0], policy.cfg["commands"]["ranges_lin_vel_x"][1])
         self.assertIn("30000u, 30000u",mcu_initializer(policy))
         header=ROOT.parent/"series_balance_rtos/control"
         if not header.exists():
@@ -57,7 +63,7 @@ class ConfigurationTests(unittest.TestCase):
             with tempfile.TemporaryDirectory() as temp:
                 path=Path(temp)/"config.c"
                 path.write_text('#include "rl_host.h"\n'+mcu_initializer(policy)+
-                                '\nint main(void){RLHost_Context c;return !RLHost_Init(&c,&rl_host_config);}\n')
+                                '\nint main(void){RLHost_Context c;return !RLHost_Init(&c,&RLHostConfig);}\n')
                 binary=Path(temp)/"config_test"
                 subprocess.run(["gcc","-std=c99","-Wall","-Wextra","-Werror",
                                 "-DRL_HOST_PORTABLE_TEST","-I"+str(header),str(path),

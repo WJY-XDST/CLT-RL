@@ -1,0 +1,33 @@
+{
+  "at": "20261102T075554Z",
+  "request": "Migrate NX/STM32 communication to UART4",
+  "uart": "UART4",
+  "tx": "PA0",
+  "rx": "PA1",
+  "baudrate": 2000000,
+  "dma_rx": "DMA1_Stream2",
+  "dma_tx": "DMA1_Stream3",
+  "wire_protocol_and_contract_unchanged": true,
+  "legacy_A1_UART4_idle_handler_removed": true,
+  "current_CAN_motor_output_not_modified": true,
+  "firmware_flashed": false,
+  "stm32_build_verified": false,
+  "data_bits": 8,
+  "parity": "none",
+  "stop_bits": 1,
+  "flow_control": "none",
+  "status_frame_bytes": 212,
+  "torque_frame_bytes": 88,
+  "control_hz": 200,
+  "policy_hz": 50,
+  "hardware_tested": false,
+  "migration_record": "sim2real/.uart_migrations/uart4_20261102T075554Z/migration.json",
+  "source_sha256": {
+    "control/rl_host.c": "840fc077370f447e11139d52d6f80c7a8f4f7200a999fde59bb9cd1af81ed35c",
+    "control/rl_host.h": "7e3d699b8f95c4d32eaab36442a72236738d8238443573128e9ee482b7d223e6",
+    "Core/Src/usart.c": "c35089f46dafcbbaf26c6e141f14361745a2e3eb7ddcb3f5207add4192cd084e",
+    "Core/Src/stm32h7xx_it.c": "7e864841c2426c46abf35db8ecdac52434db18b1c770576571c976ed95c91ce8",
+    "project_h7.ioc": "d4d2590f7a53a08ee74b7c10f0d48947095eec810e61e69ea020ff15042814da",
+    "README.md": "92e2539df97e190aa9fd0a5800827c2c09a9d5950356edf7edf99459cfbb5a4b"
+  }
+}

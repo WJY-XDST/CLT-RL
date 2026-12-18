@@ -11,7 +11,7 @@ import time
 import numpy as np
 
 from .numpy_policy import NumpyPolicy
-from .nx_runtime import validate_timing,warmup
+from .nx_runtime import validate_timing,validate_policy_timing,warmup
 from .torque_control import TorqueController
 
 
@@ -29,6 +29,7 @@ def benchmark(bundle,*,duration_s=30.,control_hz=200,output=None):
     if duration_s<1/control_hz:
         raise ValueError("Benchmark duration must cover at least one control period")
     policy=NumpyPolicy(bundle)
+    actor_period=validate_policy_timing(policy,control_hz)
     warmup(policy)
     controller=TorqueController(policy)
     obs=[0.]*27
@@ -67,7 +68,7 @@ def benchmark(bundle,*,duration_s=30.,control_hz=200,output=None):
     result=dict(format="clt_nx_no_uart_benchmark_v1",platform=platform.platform(),machine=platform.machine(),
                 device_model=model,python=sys.version.split()[0],numpy=np.__version__,
                 contract_sha256=policy.metadata["contract_sha256"],
-                requested_control_hz=control_hz,policy_hz=50,duration_s=(time.perf_counter_ns()-started)/1e9,
+                requested_control_hz=control_hz,policy_hz=1./actor_period,duration_s=(time.perf_counter_ns()-started)/1e9,
                 samples=len(compute),inference_samples=len(inference),
                 compute=statistics(compute),actor_plus_pd=statistics(inference),
                 pd_only=statistics(servo) if servo else None,wakeup_lateness=statistics(lateness),

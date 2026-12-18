@@ -51,6 +51,24 @@ class RobotSerialInterface:
     def send_hello(self):
         return self._send(HELLO,hello(self.contract_sha256,self.execute))
 
+    def start_execution_session(self):
+        """Explicit one-time handover after local MCU readiness, on this port.
+
+        A fresh nonce makes queued shadow STATUS frames unusable as execution
+        observations, without reopening or resetting the physical USB device.
+        """
+        if self.execute:
+            raise RuntimeError('Execution session already requested')
+        previous=self.session
+        self.session=secrets.randbits(32) or 1
+        if self.session==previous:
+            self.session=((previous+1)&0xffffffff) or 1
+        self.execute=True
+        self.tx_sequence=0
+        self.last_state=None
+        self.codec=BinaryCodec()
+        return self.send_hello()
+
     def receive_observation(self):
         """Read latest valid state or None. Duplicate samples do not refresh age."""
         latest=None

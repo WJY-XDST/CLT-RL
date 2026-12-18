@@ -124,7 +124,7 @@ void All_init(void)
     /*电机初始化*/
     wheel_joint_Init(&Wheel ,CAN2);
 	  LK_MotorInit(&lkmotor[0], 51904,CAN2,1);
-	  LK_MotorInit(&lkmotor[1], 37894,CAN1,2);
+	  LK_MotorInit(&lkmotor[1], 40255,CAN1,2);
 	  LK_MotorInit(&lkmotor[2], 11792,CAN1,3);
 	  LK_MotorInit(&lkmotor[3], 14533,CAN1,4);
 

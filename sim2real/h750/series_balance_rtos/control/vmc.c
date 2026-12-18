@@ -12,17 +12,17 @@
 #include "motor.h"
 
 
-VMC_joint VMC_joint_left;//×óÎåÁ¬¸Ë
-VMC_joint VMC_joint_right;//ÓÒÎåÁ¬¸Ë
+VMC_joint VMC_joint_left;//ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+VMC_joint VMC_joint_right;//ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 
-/*ÍÈ²¿Á¬¸Ë³¤¶È³õÊ¼»¯*/
+/*ï¿½È²ï¿½ï¿½ï¿½ï¿½Ë³ï¿½ï¿½È³ï¿½Ê¼ï¿½ï¿½*/
 void link_length_init(VMC_joint *vmc_joint_left,VMC_joint *vmc_joint_right)
 {
 	vmc_joint_left->link_length[0]=0.21;
 	vmc_joint_left->link_length[1]=0.25;
 	vmc_joint_left->link_length[2]=0.25;
 	vmc_joint_left->link_length[3]=0.21;
-	vmc_joint_left->link_length[4]=0;//ÒÔL5ÖĞµãÎªÔ­µã
+	vmc_joint_left->link_length[4]=0;//ï¿½ï¿½L5ï¿½Ğµï¿½ÎªÔ­ï¿½ï¿½
 	
 	vmc_joint_right->link_length[0]=0.21;
 	vmc_joint_right->link_length[1]=0.25;
@@ -36,7 +36,7 @@ void link_length_init(VMC_joint *vmc_joint_left,VMC_joint *vmc_joint_right)
 
 //0 3
 //1 2
-/*¼ÆËãËÄ¸ö¹Ø½Ú½Ç¶È*/
+/*ï¿½ï¿½ï¿½ï¿½ï¿½Ä¸ï¿½ï¿½Ø½Ú½Ç¶ï¿½*/
 void get_joint_angle_left()
 {  
      VMC_joint_left.theta2=-AtR*lkmotor[1].angle;
@@ -47,7 +47,7 @@ void get_joint_angle_right()
      VMC_joint_right.theta1=AtR*(180+lkmotor[3].angle);
      VMC_joint_right.theta2=AtR*(lkmotor[2].angle);
 }
-/*¼ÆËãÎåÁ¬¸Ë²ÎÊı(DSP) */	
+/*ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ë²ï¿½ï¿½ï¿½(DSP) */	
 void get_l_theta(VMC_joint* vmc)
 {
     float xb,yb,xd,yd,lbd,A0,B0,C0,xc,yc,Sin,Cos,u_sqrt;
@@ -82,7 +82,7 @@ void get_l_theta(VMC_joint* vmc)
 
 }
 //
-/*¼ÆËãĞéÄâÁ¬¸ËÄ£ĞÍ²ÎÊı*/
+/*ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ä£ï¿½Í²ï¿½ï¿½ï¿½*/
 void VMC_Count(VMC_joint* vmc1,VMC_joint* vmc2)//VMC
 {
   get_joint_angle_left();
@@ -93,5 +93,5 @@ void VMC_Count(VMC_joint* vmc1,VMC_joint* vmc2)//VMC
 
 void VMC_UpdateResetSpeed(VMC_joint *leg, int ready)
 {
-    leg->reset_speed = (RL_reset_flag && !RL_flag && !ready) ? 100.0f : 0.0f;
+    leg->reset_speed = (RL_reset_flag && !RL_flag && !ready) ? 250.0f : 0.0f;
 }

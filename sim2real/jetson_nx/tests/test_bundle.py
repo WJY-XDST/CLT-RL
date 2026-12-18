@@ -30,7 +30,7 @@ class ExportIntegrationTests(unittest.TestCase):
             import mujoco
         except ImportError:
             self.skipTest("Existing sim2sim loader needs MuJoCo; host itself does not")
-        source = PROJECT.parents[1] / "wheel_legged_isaaclab/sim2sim/core.py"
+        source = PROJECT.parents[1] / "outputs/sim2sim/core.py"
         spec = importlib.util.spec_from_file_location("sim2real_existing_sim2sim", source)
         baseline = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(baseline)

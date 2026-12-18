@@ -13,7 +13,7 @@ from unittest.mock import patch
 import numpy as np
 
 from wheelleg_deploy.numpy_policy import NumpyPolicy
-from wheelleg_deploy.nx_runtime import NxControlSession, run_serial
+from wheelleg_deploy.nx_runtime import NxControlSession, run_serial, wait_for_execution_ready, validate_policy_timing
 from wheelleg_deploy.observation import build_observation, CommandRamp
 from wheelleg_deploy.schema import make_schema
 from wheelleg_deploy.serial_interface import RobotSerialInterface
@@ -68,7 +68,7 @@ def sample(policy, raw=None, command=None):
     return obs, raw
 
 
-@unittest.skipUnless((BUNDLE/"manifest.json").is_file(), "Selected portable bundle is required")
+@unittest.skipUnless((BUNDLE/"runtime_config.json").is_file(), "Legacy torque bundle required")
 class NxRuntimeTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -99,9 +99,67 @@ class NxRuntimeTests(unittest.TestCase):
             outputs.append(self.session.step())
         self.assertEqual(len(self.policy.inputs), 5)
         self.assertEqual(sum(o["inference_performed"] for o in outputs), 5)
-        self.assertAlmostEqual(self.session.command[0], .08)
+        step_limit = self.config["commands"]["linear_acceleration_limit"] * self.policy.metadata["policy_period_s"]
+        self.assertAlmostEqual(self.session.command[0], 5 * step_limit)
         self.assertNotEqual(outputs[0]["torque_nm"][0], outputs[1]["torque_nm"][0])
         self.assertEqual(outputs[0]["position_target_rad"], outputs[1]["position_target_rad"])
+
+    def test_actor_100hz_uses_two_200hz_servo_ticks(self):
+        self.policy.metadata['policy_period_s']=.01
+        self.session=NxControlSession(self.policy,self.interface,clock=self.clock)
+        for step in range(20):
+            self.clock.now=step*.005
+            self.feed(step+1)
+            self.session.step()
+        self.assertEqual(len(self.policy.inputs),10)
+        for period in [0.,float('nan'),True,.002,.0075]:
+            self.policy.metadata['policy_period_s']=period
+            with self.assertRaises(ValueError):
+                validate_policy_timing(self.policy,200)
+
+    def test_wheel_inhibit_preserves_leg_torque_and_actual_reference_history(self):
+        self.policy.action=[.1,-.1,.4,-.1,.1,-.4]
+        self.feed(flags=3|w.WHEELS_INHIBITED)
+        stopped=self.session.step()
+        self.assertTrue(stopped['wheel_output_inhibited'])
+        self.assertEqual([stopped['torque_nm'][j] for j in (2,5)],[0.,0.])
+        self.assertEqual([stopped['effective_action'][j] for j in (2,5)],[0.,0.])
+        self.assertTrue(any(stopped['torque_nm'][j]!=0. for j in (0,1,3,4)))
+        packet=w.BinaryCodec().feed(self.link.sent[-1])[0]
+        _,torque,action,_=w.read_action(packet)
+        self.assertEqual([torque[j] for j in (2,5)],[0.,0.])
+        self.assertEqual([action[j] for j in (2,5)],[0.,0.])
+        self.clock.now=.005;self.feed(2,flags=3)
+        released=self.session.step()
+        self.assertFalse(released['inference_performed'])
+        self.assertFalse(released['wheel_output_inhibited'])
+        self.assertTrue(all(released['torque_nm'][j]!=0. for j in (2,5)))
+        self.assertEqual([released['effective_action'][j] for j in (2,5)],[.4,-.4])
+
+    def test_startup_wait_sends_only_shadow_then_fresh_execution_hello(self):
+        obs,raw=sample(self.policy)
+        old_session=self.interface.session
+        packets=[]
+        for seq,flags in enumerate((0,3,3|w.CALIBRATION_VERIFIED|w.EXECUTION_AVAILABLE|w.WHEELS_INHIBITED)):
+            packets.append(w.Packet(w.STATUS,old_session,seq,1000+seq*1000,
+                w.status_payload('11'*32,flags,0,obs,raw)).encode())
+        self.link.read=lambda:packets.pop(0) if packets else b''
+        wait_for_execution_ready(self.interface,clock=self.clock,
+            sleep=lambda dt:setattr(self.clock,'now',self.clock.now+dt))
+        decoded=[w.BinaryCodec().feed(p)[0] for p in self.link.sent]
+        self.assertEqual([p.kind for p in decoded],[w.HELLO,w.HELLO])
+        self.assertEqual(w.HELLO_BODY.unpack(decoded[0].payload)[1],0)
+        self.assertEqual(w.HELLO_BODY.unpack(decoded[1].payload)[1],1)
+        self.assertNotEqual(self.interface.session,old_session)
+        self.assertIsNone(self.interface.last_state)
+        self.assertEqual(self.policy.inputs,[])
+
+    def test_startup_wait_times_out_without_running_actor_or_sending_torque(self):
+        with self.assertRaisesRegex(RuntimeError,'No compatible'):
+            wait_for_execution_ready(self.interface,clock=self.clock,
+                sleep=lambda dt:setattr(self.clock,'now',self.clock.now+.25))
+        self.assertEqual(self.policy.inputs,[])
+        self.assertEqual([w.BinaryCodec().feed(p)[0].kind for p in self.link.sent],[w.HELLO])
 
     def test_no_first_state_or_stale_state_latches_stop(self):
         self.clock.now = 1.01
@@ -184,6 +242,21 @@ class NxRuntimeTests(unittest.TestCase):
         self.assertEqual(held["position_target_rad"], before["position_target_rad"])
         self.assertEqual(held["observation"][21:27], [0.]*6)
 
+    def test_pure_pd_skips_gravity_model_and_retains_final_motor_limit(self):
+        self.policy.cfg.update(leg_joint_gravity_feedforward=False, feedforward_force=0.,
+                               leg_joint_stiffness=20., leg_joint_damping=1.,
+                               leg_joint_position_scale=[.5]*4)
+        self.policy.action = [.2, 0., 0., 0., 0., 0.]
+        obs, raw = sample(self.policy)
+        with patch('wheelleg_deploy.torque_control.gravity_effort', side_effect=AssertionError('Gravity called')):
+            controller = TorqueController(self.policy)
+            result = controller.step(obs, raw, infer=True)
+            self.assertEqual(result['gravity_effort_nm'], [0.]*4)
+            self.assertAlmostEqual(result['torque_nm'][0], 2., places=5)
+            raw[4] = 100.  # 使用原始速度闭环；最终仍限制电机输出力矩。
+            result = controller.step(obs, raw, infer=True)
+            self.assertEqual(result['torque_nm'][0], -self.policy.cfg['leg_effort_limit'])
+
     def test_raw_velocity_not_actor_clipped_velocity_drives_pd(self):
         self.policy.action = [1., 0., 0., 0., 0., 0.]
         raw = self.config["leg_joint_position_offset"] + [0.]*6
@@ -192,7 +265,7 @@ class NxRuntimeTests(unittest.TestCase):
         obs, raw = sample(self.policy, raw)
         result = TorqueController(self.policy).step(obs, raw, infer=True)
         cfg = self.config
-        expected = cfg["leg_joint_stiffness"]*.5-cfg["leg_joint_damping"]*60+result["gravity_effort_nm"][0]
+        expected = cfg["leg_joint_stiffness"]*(result["position_target_rad"][0]-raw[0])-cfg["leg_joint_damping"]*60+result["gravity_effort_nm"][0]
         self.assertAlmostEqual(result["leg_total_before_clamp_nm"][0], expected, places=9)
         self.assertAlmostEqual(obs[13], 50*cfg["obs_scales"]["dof_vel"])
         self.assertLess(result["torque_nm"][0], 0.)
@@ -205,7 +278,8 @@ class NxRuntimeTests(unittest.TestCase):
             self.assertLessEqual(abs(result["torque_nm"][j]), self.config["leg_effort_limit"])
         for j in [2, 5]:
             self.assertEqual(abs(result["torque_nm"][j]), self.config["wheel_effort_limit"])
-        self.assertEqual(result["wheel_target_rad_s"], [18.75, -18.75])
+        self.assertEqual(result["wheel_target_rad_s"], [self.config["action_scale_vel"]*self.config["wheel_action_limit"],
+                             -self.config["action_scale_vel"]*self.config["wheel_action_limit"]])
         for value in [float("nan"), 5.]:
             raw[0] = value
             with self.assertRaises(ValueError):
@@ -213,7 +287,7 @@ class NxRuntimeTests(unittest.TestCase):
 
     def test_invalid_args_do_not_open_a_device(self):
         with patch("wheelleg_deploy.nx_runtime.open_robot_serial") as open_port:
-            for kwargs in [dict(control_hz=201), dict(duration_s=float("nan")),
+            for kwargs in [dict(control_hz=201), dict(control_hz=1), dict(duration_s=float("nan")),
                            dict(command_override=[9., 0., .3]), dict(state_timeout_s=True)]:
                 with self.assertRaises(ValueError):
                     run_serial(BUNDLE, "/dev/never-opened", **kwargs)
@@ -221,16 +295,17 @@ class NxRuntimeTests(unittest.TestCase):
 
     def test_command_ramp_only_moves_on_explicit_policy_ticks(self):
         ramp = CommandRamp(self.config)
+        step_limit = self.config["commands"]["linear_acceleration_limit"] * .02
         first = ramp.step([.8, 0., .3], .02)
-        self.assertAlmostEqual(first[0], .016)
+        self.assertAlmostEqual(first[0], step_limit)
         for _ in range(4):
-            self.assertAlmostEqual(ramp.applied_vx, .016)
-        self.assertAlmostEqual(ramp.step([.8, 0., .3], .02)[0], .032)
+            self.assertAlmostEqual(ramp.applied_vx, step_limit)
+        self.assertAlmostEqual(ramp.step([.8, 0., .3], .02)[0], 2 * step_limit)
         with self.assertRaises(ValueError):
-            ramp.step([.9, 0., .3], .02)
+            ramp.step([self.config["commands"]["ranges_lin_vel_x"][1]+.1, 0., .3], .02)
 
 
-@unittest.skipUnless((BUNDLE/"manifest.json").is_file(), "Selected portable bundle is required")
+@unittest.skipUnless((BUNDLE/"runtime_config.json").is_file(), "Legacy torque bundle required")
 class SelectedPolicyTests(unittest.TestCase):
     def test_no_uart_benchmark_records_actual_machine_and_budget(self):
         from wheelleg_deploy.benchmark import benchmark
@@ -247,8 +322,17 @@ class SelectedPolicyTests(unittest.TestCase):
         with np.load(BUNDLE/"synthetic_golden.npz", allow_pickle=False) as golden:
             actual = np.array([policy(row.tolist()) for row in golden["obs"]])
             self.assertLess(float(np.max(np.abs(actual-golden["action"]))), 2e-5)
-        self.assertEqual(policy.metadata["actual_updates"], 7476)
-        self.assertEqual(policy.cfg["wheel_damping"], 4.5)
+        self.assertGreater(policy.metadata["actual_updates"], 0)
+        self.assertAlmostEqual(policy.metadata["policy_period_s"], policy.cfg["sim"]["dt"]*policy.cfg["decimation"])
+        # 工作站默认包保持选型检查；显式传入的NX旧包只验证其自身冻结合同。
+        if "CLT_NX_TEST_BUNDLE" not in os.environ:
+            self.assertEqual(policy.metadata["actual_updates"], 8330)
+            self.assertEqual(policy.metadata["policy_period_s"], .01)
+            self.assertEqual(policy.cfg["leg_joint_stiffness"], 20.)
+            self.assertEqual(policy.cfg["leg_joint_damping"], 1.)
+            self.assertFalse(policy.cfg["leg_joint_gravity_feedforward"])
+            self.assertEqual(policy.cfg["action_scale_vel"], 10.)
+            self.assertEqual(policy.cfg["wheel_damping"], .2)
         self.assertFalse(policy.metadata["hardware_approved"])
         self.assertFalse(policy.metadata["policy_precision_accepted"])
 

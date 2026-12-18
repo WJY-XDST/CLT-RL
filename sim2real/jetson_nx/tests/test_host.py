@@ -1,10 +1,12 @@
+import os
 import unittest
+from unittest.mock import patch
 
 from wheelleg_deploy.protocol import OfflineJsonCodec, MAX_FRAME_BYTES
 from wheelleg_deploy.schema import make_schema, validate_observation, finite_vector
 from wheelleg_deploy.session import PolicySession
 from wheelleg_deploy.targets import action_to_targets
-from wheelleg_deploy.transport import MemoryTransport, SerialTransport
+from wheelleg_deploy.transport import MemoryTransport, SerialTransport, SerialWriteBusy
 
 
 def config():
@@ -114,9 +116,14 @@ class ReferenceTests(unittest.TestCase):
             self.assertAlmostEqual(actual, expected)
 
     def test_invalid_saved_wheel_limit_is_rejected(self):
-        for bound in [True, 0.5, 2.01, float('nan'), float('inf'), '1.25']:
+        for bound in [True, 0.5, 4.51, float('nan'), float('inf'), '1.25']:
             with self.subTest(bound=bound), self.assertRaises(ValueError):
                 action_to_targets([0.] * 6, observation(), dict(config(), wheel_action_limit=bound))
+
+    def test_8830_wheel_target_limit(self):
+        cfg = dict(config(), action_scale_vel=10., wheel_action_limit=4.5)
+        target = action_to_targets([0., 0., 5., 0., 0., -5.], observation(), cfg)
+        self.assertEqual(target['wheel_speed_ref_rad_s'], [45., -45.])
 
     def test_zero_action_does_not_mean_motor_stop(self):
         target = action_to_targets([0.] * 6, observation(), config())
@@ -263,6 +270,39 @@ class SerialSafetyTests(unittest.TestCase):
         self.assertEqual(bytes(transport.port.sent), b"action")
         transport.close()
         self.assertTrue(transport.port.closed)
+
+    @unittest.skipUnless(os.name == "posix", "POSIX serial writer")
+    def test_posix_complete_write_does_not_wait_for_next_writable_event(self):
+        transport = SerialTransport.__new__(SerialTransport)
+        transport._tx_fd = 12
+        packet = bytes(range(88))
+        with patch("wheelleg_deploy.transport.os.write", return_value=len(packet)) as write:
+            with patch("wheelleg_deploy.transport.select") as wait:
+                self.assertEqual(transport.write(packet), len(packet))
+                write.assert_called_once_with(12, packet)
+                wait.assert_not_called()
+
+    @unittest.skipUnless(os.name == "posix", "POSIX serial writer")
+    def test_posix_partial_and_blocked_writes(self):
+        transport = SerialTransport.__new__(SerialTransport)
+        transport._tx_fd = 12
+        with patch("wheelleg_deploy.transport.select", return_value=([], [12], [])) as wait:
+            with patch("wheelleg_deploy.transport.os.write", side_effect=[2, BlockingIOError(), 4]) as write:
+                self.assertEqual(transport.write(b"action"), 6)
+                self.assertEqual([args[1] for args, _ in write.call_args_list], [b"action", b"tion", b"tion"])
+                self.assertEqual(wait.call_count, 2)
+
+        with patch("wheelleg_deploy.transport.select", return_value=([], [], [])):
+            with patch("wheelleg_deploy.transport.os.write", side_effect=BlockingIOError):
+                with self.assertRaises(SerialWriteBusy):
+                    transport.write(b"action")
+            with patch("wheelleg_deploy.transport.os.write", return_value=2):
+                with self.assertRaisesRegex(TimeoutError, "Partial serial write") as caught:
+                    transport.write(b"action")
+                self.assertNotIsInstance(caught.exception, SerialWriteBusy)
+            with patch("wheelleg_deploy.transport.os.write", side_effect=OSError("Device disconnected")):
+                with self.assertRaisesRegex(OSError, "Device disconnected"):
+                    transport.write(b"action")
 
 
 if __name__ == "__main__":

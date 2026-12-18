@@ -1,14 +1,35 @@
 # Jetson NX 上位机工程
 
-本目录只维护上位机代码、依赖、模型与验证工具。下位机工程位于同级的 [series_balance_rtos/](../series_balance_rtos/)，有独立的 [下位机 README](../series_balance_rtos/README.md)。
+现役平地策略参见 [Fudan 部署说明](DEPLOY_NX.md) 和 [下位机配置](../h750/series_balance_rtos/control/FUDAN_VXYZ.md)。下位机每 10 ms 发送 kind 10 的 25 维观测，NX 返回 kind 8 的六路动作，STM32 本地执行 PD。下文的旧版力矩包、27 维协议和 UART4 记录仅供历史核对。
 
-当前分工是：**STM32 发送观测；NX 推理并计算六路最终电机力矩；STM32 执行力矩请求**。
+本机导出时，先用 `python -m wheelleg_deploy prepare-fudan --checkpoint "$checkpoint" --output "$bundle"` 生成独立目录，再用 `python tools/build_nx_package.py --bundle "$bundle" --output "$archive"` 打包。请显式选择本次导出的目录，工作站的 `bundles/selected_nx_policy` 仍指向历史 8330。打包不会切换实机策略。
 
-**执行链复验状态（2026-10-27）**：PC MuJoCo 对照已发现，原轮速阻尼 4.5 改为 200/500 Hz 的外部保持力矩后存在明显闭环退步。只替换腿部力矩执行时，静止对照维持 20 秒；替换轮子反馈执行时出现失稳。预先站稳后 1 kHz 在这一静止工况维持了 20 秒，冷启动和通信延迟仍需单独验证。当前发布包用于 NX 推理、单机耗时及影子通信测试，实际电机输出方案仍在验证中；参数实验没有修改已发布模型。
+当前接入为 **UART8：PE1 TX、PE0 RX，2 Mbps、8N1**。对应下位机工程是 `../h750/series_balance_rtos/`，
+NX默认以只读方式接收原生物理量、腿部几何和正式观测物理量；不需要握手，不发送电机动作。
 
-网络仍是原来的 27 维输入、6 维输出 Actor。腿动作表示四个主动关节角目标，轮动作表示左右轮速目标。NX 在网络之后执行一次关节位置 PD、轮速 PD 和配套重力前馈，再限制最终总力矩。这里没有加入 IK、虚拟腿位置反馈或额外气弹簧前馈。
+2026-11-18更新：正式反馈kind6解析支持18维统一SI物理量，以及明确的 `vy=0` 部署约定。
+vx沿用原速度估计器的 `Real_real_xdot`，只在运行模式中有有效更新时使用；vy固定零不再要求横向估计器。
+原生遥测kind3仍保留原始单位和坐标、vy测量有效位仍为0，避免把部署约定冒充传感器测量。
+左右腿长、腿长速度、摆角和摆角速度通过kind4在100Hz发送，主反馈kind6为500Hz。
 
-当前选择实际更新 7476 次的冻结策略，轮速阻尼采用已独立回放验证的统一值 4.5。名义 735 次试验全部存活，严格 10% 通过 711 次；独立 189 次通过 183 次。模型仍有速度误差未验收；当前数值检查也不代表已经完成实机验证。后台鲁棒性结果写在 `../../mine_model/results/joint_pd_body_plus1p3kg_20261026/source7476_gain4p5_preacceptance_robustness_20261027/`。
+只读核对入口：
+
+```bash
+~/clt_rl/run_nx.sh observe-physical \
+  --port /dev/serial/by-id/usb-1a86_USB_Single_Serial_5C7B018519-if00 \
+  --duration 10
+```
+
+该命令同时显示原生物理量、左右腿部状态、正式观测状态及有效位，不加载Actor、不发送HELLO/STOP/动作/力矩。
+固定姿态参考保留原生roll=2.723619°、pitch=3.393508°，yaw保留INS复位参考。正式帧内的姿态校准由下位机完成，NX不再重复减零偏。
+
+当前 8330 策略（`model_8329.pt`）通过 `run-actor` 接收下位机的 27 维观测。有推理许可时，NX 计算 6 维 Actor 输出。动作响应只携带这 6 个值和来源帧标识。下位机决定是否采用动作、怎样计算目标并执行腿部位置 PD 和轮速控制。
+
+下位机从 ET08 生成前进速度、偏航角速度和机身高度命令，并在组装观测时执行前进加速度限制。CH3 控制前后速度，CH2 控制偏航角速度。CH0 ≥1500 或 ≤600 时，机身目标高度以 0.03 m/s 连续升降；中间区域保持上一目标。每次获得本地执行许可时从 0.24 m 起步，可在 0.24～0.36 m 内调节。左右腿的测量长度见 kind4，原始命令见 kind6。
+
+当前采用界内直接起立。下位机以遥控 `isOnline`、SB=2 到 SB=3 的切换、关节角、姿态和反馈决定推理及执行许可。下位机在遥控失效或输出失去许可时请求零力矩。四个关节和双轮分别在驱动换算时限幅。NX 默认只读。启用动作回传还需策略实机批准，当前 8330 的 `hardware_approved` 为 false。
+
+以下旧版模型说明、UART4及NX计算最终力矩接口为历史记录，不能作为当前UART8接入步骤。
 
 ## 1. 工程入口
 
@@ -19,17 +40,17 @@
 | [config/nx.example.json](config/nx.example.json) | 运行配置；串口设备必须明确填写 |
 | [bundles/selected_nx_policy/](bundles/selected_nx_policy/) | 冻结 FP32 Actor、配置、观测格式和数值校验样本 |
 | [wheelleg_deploy/serial_interface.py](wheelleg_deploy/serial_interface.py) | 打开串口、接收观测、发送力矩、停止和关闭 |
-| [wheelleg_deploy/nx_runtime.py](wheelleg_deploy/nx_runtime.py) | 默认 200 Hz 控制循环和 50 Hz Actor 调度 |
-| [wheelleg_deploy/torque_control.py](wheelleg_deploy/torque_control.py) | 直接关节位置 PD、轮速 PD、重力前馈、最终力矩限幅 |
+| [wheelleg_deploy/nx_runtime.py](wheelleg_deploy/nx_runtime.py) | 默认 200 Hz 控制循环和 100 Hz Actor 调度 |
+| [wheelleg_deploy/torque_control.py](wheelleg_deploy/torque_control.py) | 直接关节位置 PD、轮速反馈与最终力矩限幅（当前无重力前馈） |
 | [wheelleg_deploy/observation.py](wheelleg_deploy/observation.py) | 物理数据构造观测的参考函数，以及命令斜坡 |
 | [wheelleg_deploy/wire.py](wheelleg_deploy/wire.py) | 正式二进制帧、CRC32、分包与粘包解析 |
 | [PROTOCOL.md](PROTOCOL.md) | 上下位机字段、单位、顺序及接入说明 |
-| [../series_balance_rtos/control/rl_host.c](../series_balance_rtos/control/rl_host.c)、[rl_host.h](../series_balance_rtos/control/rl_host.h) | 独立下位机工程中的交互模块 |
+| [host_link.c](../h750/series_balance_rtos/Usr/Module_task/host_link.c)、[rl_pd.c](../h750/series_balance_rtos/control/rl_pd.c) | 独立下位机工程中的交互模块 |
 | [tests/](tests/) | 协议、虚拟串口、回执、超时及推理检查 |
-| [tools/verify_selected_bundle.py](tools/verify_selected_bundle.py) | 工作站上与原始 735 次回放、训练辅助函数交叉核对 |
+| [tools/verify_selected_bundle.py](tools/verify_selected_bundle.py) | 历史7476的735次回放核对工具；不用于当前模型 |
 | [verification/](verification/) | 本次离线验证的实际结果 |
 
-完整下位机工程位于 `../series_balance_rtos/`，`Core`、`Usr`、`MDK-ARM`、`project_h7.ioc` 均在该层。目录迁移记录和历史备份位于 `../.directory_migrations/`。
+H750 完整工程位于 `../h750/series_balance_rtos/`，`Core`、`Usr`、`MDK-ARM`、`project_h7.ioc` 均在该层。目录迁移记录和历史备份位于 `../.directory_migrations/`。
 
 ## 2. NX 安装与检查
 
@@ -54,7 +75,7 @@ python -m unittest discover -s tests -p 'test_nx*.py' -v
 
 ## 3. 串口运行
 
-选择现有 **USART3：PD8 TX、PD9 RX；2,000,000 baud、8N1、无流控**。RX DMA 为 DMA2 Stream4，TX DMA 为 DMA2 Stream5。CubeMX 的 `project_h7.ioc` 和生成的 `Core/Src/usart.c` 已同步设置波特率。
+选择现有 **UART4：PA0 TX、PA1 RX；2,000,000 baud、8N1、无流控**。RX DMA 为 DMA1 Stream2，TX DMA 为 DMA1 Stream3。CubeMX 的 `project_h7.ioc` 和生成的 `Core/Src/usart.c` 已同步设置波特率。
 
 NX 的设备名由载板和接线决定，程序不会扫描设备。下例设备名需要替换成实际使用的串口：
 
@@ -78,7 +99,7 @@ NX 的设备名由载板和接线决定，程序不会扫描设备。下例设�
   --duration 30
 ```
 
-`--command` 顺序是 `vx[m/s] yaw_rate[rad/s] height[m]`。线速度每个 50 Hz 策略周期按训练加速度限制推进；接收、打印和日志不会额外推进命令。高度表示仿真机身参考点的离地高度，不是直接发送虚拟腿长。
+`--command` 顺序是 `vx[m/s] yaw_rate[rad/s] height[m]`。线速度每个配对策略周期（当前100Hz）按训练加速度限制推进；接收、打印和日志不会额外推进命令。高度表示仿真机身参考点的离地高度，不是直接发送虚拟腿长。
 
 日志拒绝覆盖既有文件。每个 Actor 周期记录输入、有效动作、目标、前馈、总力矩、源观测编号、回执状态和耗时。`--duration 0` 表示持续运行；Ctrl+C 会发送 STOP 后关闭串口。
 
@@ -127,10 +148,10 @@ finally:
 ```text
 STM32: IMU + 编码器 + 机身速度估计
     → 27 维已预处理 obs + 10 维未裁剪执行器状态
-NX: 50 Hz Actor
+NX: 100 Hz Actor
     → 四个真实关节角目标 + 两个轮速目标
 NX: 默认 200 Hz
-    → 腿 τ = Kp(q_ref-q) - Kd*dq + τ_gravity
+    → 腿 τ = Kp(q_ref-q) - Kd*dq
     → 轮 τ = D(ω_ref-ω)
     → 对合成后的每路力矩限幅
 STM32:
@@ -141,39 +162,36 @@ STM32:
 
 | 参数 | 当前值 |
 | --- | --- |
-| Actor | 27 → 256 → 128 → 64 → 6，ELU，FP32 |
-| Actor 周期 | 20 ms，50 Hz |
+| Actor | 27 → 128 → 64 → 32 → 6，ELU，FP32 |
+| Actor 周期 | 10 ms，100 Hz |
 | NX 力矩计算周期 | 默认 5 ms，200 Hz |
 | 训练物理子步 | 5 ms，PhysX 隐式位置 PD |
-| 关节增益 | Kp = 300，Kd = 3 |
-| 轮速阻尼 | 4.5；检查点原值 3，统一修改有独立回放记录 |
+| 关节增益 | Kp = 20，Kd = 1 |
+| 轮速阻尼 | 0.2，直接取配对训练配置 |
 | 腿力矩上限 | 每路 35.574 N·m |
 | 轮力矩上限 | 每路 4.80944 N·m |
-| 轮速目标上限 | ±18.75 rad/s |
-| 速度、yaw rate 范围 | ±0.8 m/s、±0.3 rad/s |
-| 高度命令范围 | 0.22534645531～0.37534645531 m |
-| 名义整车质量 | 13.64 kg |
-| 名义单腿重力前馈基值 | 66.9042 N，再按原训练角度公式映射 |
+| 轮速目标上限 | ±45 rad/s |
+| 速度、yaw rate 范围 | ±2.0 m/s、±1.0 rad/s |
+| 高度命令范围 | 0.23～0.37 m |
+| 名义整车质量 | 14.2 kg |
+| 名义单腿重力前馈基值 | 关闭，0 N·m |
 | 反馈及回执超时 | 默认 30 ms，异常锁存 |
 
 观测经过裁剪，不能直接作为全部 PD 原始反馈，所以 STATUS 额外发送未裁剪的 `q4/dq4/ω2`。NX 核对它们与 obs 对应字段的顺序、单位及缩放。
 
-重力前馈保持训练中的五连杆正解、Jacobian、pitch 补偿及独立 effort 限幅。PD 加前馈后，再限制最终物理力矩。下位机收到的已经是最终 N·m，不应再次叠加 PD、VMC 或重力前馈，也不应再次乘旧 LQR 的 0.3 经验增益。
+当前配对配置关闭重力前馈，NX不会调用重力补偿。下位机收到最终N·m，不再叠加PD、VMC、重力或旧LQR的0.3经验倍率。
 
 **NX 显式 PD 与训练中的 PhysX 隐式 PD 存在动力学差异**，串口和 Linux 调度也会增加延迟。算式相符只能证明实现与训练辅助函数一致；后续仍须验证相同延迟及显式执行链下的闭环表现，并实测 NX 耗时。当前没有打开实物串口或使能电机。
 
 ## 6. 下位机接入
 
-下位机交互代码集中在 `../series_balance_rtos/control/rl_host.c` 与 `rl_host.h`，已加入下位机的 `MDK-ARM/project_h7.uvprojx`。`usart.c` 用户代码区域只向模块转交 USART3 的接收事件和错误事件。模块处理 DMA 缓冲与 D-Cache，接收中断只排队字节，协议及浮点检查在任务中执行。
+下位机交互代码集中在 `../series_balance_rtos/control/rl_host.c` 与 `rl_host.h`，已加入下位机的 `MDK-ARM/project_h7.uvprojx`。串口 4 与串口 1、7 统一复用现有 `uart_base`；该库管理 DMA 与 D-Cache，`rl_host` 仿照原 `brain.c/.h`，接收回调 `RLHost_callback()` 把数据复制入队；任务取队后调用 `RLHost_DataUnpack()` 更新命令缓存，并通过 `RLHost_RobotToHost()` 组包发送 obs、检查超时。`usart.c` 用户代码区域转交整块 DMA 完成与错误事件，UART4 IRQ 调用公共空闲中断处理。
 
-当前尚未替换 `joint_task` 的旧输出链。您对齐通信和执行时按以下顺序接入：
+`All_init()`集中创建队列、初始化RLHost/传感器适配、注册UART4回调并启动DMA；通信任务每1ms轮询、200Hz回传。中断入队，任务取队后解包。原复位／准备阶段保留；准备完成后，原电机任务消费RL最终力矩，维持原CAN发送节拍与isOnline保护。
 
-1. 用 `mcu-config` 产生配置，初始化 `RLHost_Context`；初始执行许可关闭。
-2. 调用 `RLHost_Uart3Start()`，在任务中周期调用 `RLHost_Uart3Poll()`。
-3. 从已经对齐坐标、零点和单位的传感器构造 obs 与 raw，按 200 Hz 调用 `RLHost_Uart3SendStatus()`。
-4. 在单一电机输出路径读取 `RLHost_GetTorques()` 的六路 N·m 请求，完成实际输出请求写入后调用 `RLHost_MarkApplied()`。
+`rl_balance.c`已提供obs27/raw10、编码器坐标转换与失效保护；轴向标定默认未确认。当前遥控速度/偏航端点跟随合同±2m/s、±1rad/s，五档机体高度0.23/0.265/0.30/0.335/0.37m。命令范围不等于实车已能安全执行该速度。
 
-`RLHost_GetTorques()` 失败或 `stop_requested` 置位时，由现有电机任务处理停止。模块不调用 CAN、不切换遥控器模式、不修改 `lqr_flag`，不会自动使能电机。输出互斥、轴向换算及传感器标定由实际接入完成，详见 [PROTOCOL.md](PROTOCOL.md)。
+更换bundle必须同时更新 `rl_host.c`的生成配置和 `rl_balance.c`的观测合同号，核对坐标、缩放和零点。失联、过期、STOP、遥控掉线时仍失力；最终腿/轮力矩上限不变。详见 [PROTOCOL.md](PROTOCOL.md)。
 
 ## 7. 工作站导出、核对与打包
 
@@ -181,19 +199,12 @@ STM32:
 
 ```bash
 python -m wheelleg_deploy prepare-nx \
-  --checkpoint /完整路径/model_7475.pt \
-  --verified-replay /对应冻结回放/canonical27 \
+  --checkpoint /完整路径/model_2829.pt \
   --output bundles/新的导出目录
-
-python tools/verify_selected_bundle.py \
-  --bundle bundles/selected_nx_policy \
-  --replay-root /完整735次回放目录 \
-  --training-root /完整路径/CLT-RL \
-  --output verification/recorded735_actor_and_controller.json
 
 python tools/build_nx_package.py \
   --bundle bundles/selected_nx_policy \
-  --output dist/clt_nx_source7476_uart3_20261027.zip
+  --output dist/clt_nx_actual2830_purepd_uart4_20261109.zip
 ```
 
 导出拒绝覆盖 bundle，也不重写检查点或 Adam。核对分别检查真实回放输入的 Actor 输出、关节目标、重力力矩、协议、回执与超时，并注明尚未验证的环节。
@@ -205,3 +216,18 @@ python tools/build_nx_package.py \
 ## 8. 后续验证
 
 先完成冻结策略在质量、摩擦、增益、噪声及延迟下的测试，再按失败原因决定是否建立域随机化续训分支。续训保留当前策略和优化器，同时复验名义环境。然后用独立种子与参数组合做全工况及持续回放，检查 MuJoCo、NX 推理和真实串口时序，逐步缩小部署差异。
+
+
+## 2026-11-03：AE 零轴对齐与 RL 接管
+
+下位机保留 AE 机械零偏，按电机顺序 0=LB、1=LL、2=RL、3=RB 转成 CAD 关节角；轮速采用 17/268，vy 按既有非侧滑假设为 0。新固件已接真实 obs27/raw10 与六路最终力矩，保留原速度准备、腿先轮后和最终限幅；物理标定确认仍默认关闭。本次没有更换 bundle，没有烧录或启动 NX。
+
+只读核对几组腿姿态时，先确认没有其他进程占用串口，再运行：
+
+```bash
+python3 tools/check_leg_alignment.py \
+  --bundle bundles/selected_nx_policy --port /dev/ttyUSB0 \
+  --seconds 15 --output leg_alignment.jsonl
+```
+
+设备路径按实际串口填写。工具只发送 shadow HELLO 与退出 STOP，不调用 Actor、不发送 TORQUE，显示 L0、相对 AE 的 phi0 及原始 CAD q。它需要真实 IMU 和电机反馈；无有效数据时不会把占位数值报告为腿姿态。与下位机 `VMC_joint_*.u0/L` 和已知实物姿态对照。

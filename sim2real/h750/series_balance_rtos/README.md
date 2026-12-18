@@ -1,6 +1,6 @@
 # STM32 下位机工程
 
-本目录是现有 STM32H750VBT6 固件工程，与 [Jetson NX 上位机](../jetson_nx/README.md) 分开维护。
+本目录是现有 STM32H750VBT6 固件工程，与 [Jetson NX 上位机](../../jetson_nx/README.md) 分开维护。
 
 | 路径 | 用途 |
 | --- | --- |

@@ -11,7 +11,7 @@ from .observation import CommandRamp
 from .serial_interface import open_robot_serial
 from .torque_control import TorqueController
 from .wire import (SENSOR_VALID,VELOCITY_VALID,EXECUTION_ACTIVE,FAULT,
-                   CALIBRATION_VERIFIED,EXECUTION_AVAILABLE,newer32)
+                   CALIBRATION_VERIFIED,EXECUTION_AVAILABLE,WHEELS_INHIBITED,newer32)
 
 
 def validate_timing(control_hz,state_timeout_s):
@@ -19,6 +19,17 @@ def validate_timing(control_hz,state_timeout_s):
         raise ValueError('Control frequency must be an integer multiple of 50 Hz, in 50..1000')
     if isinstance(state_timeout_s,bool) or not isinstance(state_timeout_s,(int,float)) or not math.isfinite(state_timeout_s) or not .005<=state_timeout_s<=.1:
         raise ValueError('State timeout must be 5..100 ms')
+
+
+def validate_policy_timing(policy,control_hz):
+    """策略周期来自配对模型；200Hz伺服可执行100Hz新策略或50Hz历史策略。"""
+    period=policy.metadata['policy_period_s']
+    if isinstance(period,bool) or not isinstance(period,(int,float)) or not math.isfinite(period) or period<=0.:
+        raise ValueError('Policy period must be finite and positive')
+    ticks=period*control_hz
+    if ticks<1. or abs(ticks-round(ticks))>1e-6:
+        raise ValueError('Control frequency must cover an integer number of ticks per Actor update')
+    return float(period)
 
 
 def validate_raw_observation(frame,cfg):
@@ -45,9 +56,7 @@ class NxControlSession:
         self.policy,self.interface,self.clock=policy,interface,clock
         self.controller=TorqueController(policy)
         self.period=1./control_hz
-        self.policy_period=float(policy.metadata['policy_period_s'])
-        if abs(self.policy_period-.02)>1e-8:
-            raise ValueError('This runtime requires the selected 50Hz Actor contract')
+        self.policy_period=validate_policy_timing(policy,control_hz)
         self.state_timeout=state_timeout_s
         self.override=command_override
         self.ramp=CommandRamp(policy.cfg)
@@ -125,6 +134,16 @@ class NxControlSession:
             obs[6:9]=[self.command[0]*s['lin_vel'],self.command[1]*s['ang_vel'],self.command[2]*s['height_measurements']]
             result=self.controller.step(obs,self.latest.actuator_state,infer=infer,
                    previous_action=self.acknowledged_action if self.interface.execute else None)
+            # Preserve the MCU's original legs-first, wheels-later startup.
+            # Inhibited wheel channels send zero TORQUE, not zero-action PD.
+            # Echo zero references too, so acknowledged history is truthful.
+            inhibited=bool(self.latest.flags&WHEELS_INHIBITED)
+            if inhibited:
+                for column in (2,5):
+                    result['torque_nm'][column]=0.
+                    result['effective_action'][column]=0.
+                result['wheel_target_rad_s']=[0.,0.]
+            result['wheel_output_inhibited']=inhibited
             compute=self.clock()-start
             if compute>self.period:
                 return self._fault('PD/inference missed the configured control computation deadline')
@@ -160,12 +179,39 @@ def warmup(policy):
         policy(obs)
 
 
+def wait_for_execution_ready(interface,*,state_timeout_s=.03,ready_timeout_s=30.,
+                             clock=time.monotonic,sleep=time.sleep):
+    """Shadow-only startup wait; no Actor or torque packets during preparation."""
+    if interface.execute:
+        raise ValueError('Startup readiness wait requires a shadow session')
+    started=clock();last=None
+    required=SENSOR_VALID|VELOCITY_VALID|CALIBRATION_VERIFIED|EXECUTION_AVAILABLE
+    while True:
+        frame=interface.receive_observation()
+        now=clock()
+        if frame is not None:
+            last=frame
+            if frame.flags&FAULT:
+                raise RuntimeError('MCU fault during startup preparation')
+            if frame.flags&required==required:
+                interface.start_execution_session()
+                return
+        if last is None and now-started>1.:
+            raise RuntimeError('No compatible STM32 state during startup preparation')
+        if last is not None and now-last.received_at>state_timeout_s:
+            raise RuntimeError('STM32 state became stale during startup preparation')
+        if now-started>ready_timeout_s:
+            raise RuntimeError('MCU not calibrated and ready within the startup preparation timeout')
+        sleep(.001)
+
+
 def run_serial(bundle,port,*,baudrate=2000000,execute=False,control_hz=200,
                state_timeout_s=.03,log_path=None,duration_s=0.,command_override=None):
     validate_timing(control_hz,state_timeout_s)
     if isinstance(duration_s,bool) or not isinstance(duration_s,(int,float)) or not math.isfinite(duration_s) or duration_s<0:
         raise ValueError('Duration must be finite and nonnegative')
     policy=NumpyPolicy(bundle)
+    validate_policy_timing(policy,control_hz)  # 在打开串口之前拒绝不兼容周期。
     if command_override is not None:
         CommandRamp(policy.cfg).step(command_override,policy.metadata['policy_period_s'])
     warmup(policy)
@@ -173,7 +219,9 @@ def run_serial(bundle,port,*,baudrate=2000000,execute=False,control_hz=200,
     try:
         if log_path is not None:
             stream=Path(log_path).open('x',buffering=1,encoding='utf-8')
-        interface=open_robot_serial(port,baudrate,policy.metadata['contract_sha256'],execute=execute)
+        interface=open_robot_serial(port,baudrate,policy.metadata['contract_sha256'],execute=False)
+        if execute:
+            wait_for_execution_ready(interface,state_timeout_s=state_timeout_s)
         session=NxControlSession(policy,interface,control_hz=control_hz,state_timeout_s=state_timeout_s,command_override=command_override)
         start=time.monotonic()
         next_tick=start

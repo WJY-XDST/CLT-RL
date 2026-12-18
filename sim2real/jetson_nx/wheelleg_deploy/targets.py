@@ -12,8 +12,8 @@ def clip(value, lower, upper):
 def wheel_action_limit(cfg):
     value = cfg.get("wheel_action_limit", 1.)
     if (isinstance(value, bool) or not isinstance(value, (int, float))
-            or not math.isfinite(value) or not 1. <= value <= 2.):
-        raise ValueError("wheel_action_limit must be a finite number in [1, 2]")
+            or not math.isfinite(value) or not 1. <= value <= 4.5):
+        raise ValueError("wheel_action_limit must be a finite number in [1, 4.5]")
     return float(value)
 
 

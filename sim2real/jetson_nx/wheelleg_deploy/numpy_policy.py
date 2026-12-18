@@ -15,6 +15,7 @@ from .schema import make_schema, validate_observation, finite_vector
 from .targets import clip_action
 
 FORMAT = "clt_nx_torque_numpy_v1"
+HISTORY_WEIGHTS = "history_velocity_fp32.npz"
 CONTROL_CONTRACT = dict(
     revision="direct_position_explicit_pd_gravity_v1",
     execution="NX computes final output-shaft Nm; STM32 executes without another PD or gravity term",
@@ -30,9 +31,21 @@ def canonical(value):
     return json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
 
 
-def contract_digest(weights_sha, config_sha, schema_sha):
-    return hashlib.sha256(canonical(dict(format=FORMAT, control=CONTROL_CONTRACT, weights=weights_sha,
-                                         configuration=config_sha, observation=schema_sha))).hexdigest()
+def runtime_control_contract(cfg):
+    """按模型保存的配置区分纯 PD 和历史前馈模型，不改变已有部署包。"""
+    control = dict(CONTROL_CONTRACT)
+    if not cfg['leg_joint_gravity_feedforward']:
+        control.update(revision='direct_position_explicit_pure_pd_v1',
+                       gravity='disabled; zero feedforward effort; final motor torque remains limited')
+    return control
+
+
+def contract_digest(weights_sha, config_sha, schema_sha, control=None, history_velocity=None):
+    contract = dict(format=FORMAT, control=control or CONTROL_CONTRACT, weights=weights_sha,
+                    configuration=config_sha, observation=schema_sha)
+    if history_velocity is not None:
+        contract["history_velocity"] = history_velocity
+    return hashlib.sha256(canonical(contract)).hexdigest()
 
 
 def dump(path, value):
@@ -100,12 +113,38 @@ def prepare_numpy_bundle(checkpoint, output, *, verified_replay=None):
     cfg["leg_joint_position_limits"] = [limits[name] for name in cfg["leg_joint_names"]]
     cfg["enable_external_forces_every_iteration"] = full_source["enable_external_forces_every_iteration"]
     cfg["upper_gas_spring_feedforward"] = False
-    cfg["nominal_vehicle_mass_kg"] = 2*cfg["feedforward_force"]/9.81
+    # 关闭前馈并不表示机器人质量为零；质量来自配套 USD 的刚体质量属性。
+    cfg["nominal_vehicle_mass_kg"] = sum(
+        float(UsdPhysics.MassAPI(prim).GetMassAttr().Get() or 0.)
+        for prim in stage.TraverseAll() if prim.HasAPI(UsdPhysics.MassAPI)
+    )
+    if cfg["nominal_vehicle_mass_kg"] <= 0.:
+        raise ValueError('Selected USD does not provide explicit positive rigid-body masses')
     schema = make_schema(cfg)
     saved = torch.load(checkpoint, map_location="cpu", weights_only=True)
     state = saved["model_state_dict"]
     if any("normalizer" in k for k in state):
         raise ValueError("Normalization must not be silently omitted")
+    history_weights, history_velocity = None, None
+    if saved.get("format") == "prone_history_vx_v1":
+        velocity_dimensions = saved.get("velocity_dimensions", 1)
+        velocity_reference = saved.get("velocity_reference", "base_link_com")
+        if (velocity_dimensions, velocity_reference) not in ((1, "base_link_com"), (2, "base_link_origin")):
+            raise ValueError("Unsupported history velocity checkpoint")
+        history_weights = {}
+        estimator = saved["estimator_state_dict"]
+        widths = (125, 128, 64, velocity_dimensions)
+        for i, (ni, no) in enumerate(zip(widths, widths[1:])):
+            weight, bias = estimator[f"{2*i}.weight"], estimator[f"{2*i}.bias"]
+            if weight.shape != (no, ni) or bias.shape != (no,):
+                raise ValueError("Unexpected velocity estimator tensor shape")
+            if not torch.isfinite(weight).all() or not torch.isfinite(bias).all():
+                raise ValueError("Non-finite velocity estimator weights")
+            history_weights[f"w{i}"] = weight.numpy().astype(np.float32)
+            history_weights[f"b{i}"] = bias.numpy().astype(np.float32)
+        actual_updates = int(saved["completed_updates"])
+    else:
+        actual_updates = int(saved["iter"]) + 1
     dims = [27, *policy_spec["actor_hidden_dims"], 6]
     arrays, layers = {}, []
     for i, (ni, no) in enumerate(zip(dims[:-1], dims[1:])):
@@ -123,22 +162,32 @@ def prepare_numpy_bundle(checkpoint, output, *, verified_replay=None):
     actor.eval()
     output.mkdir(parents=True)
     np.savez(output/"actor_fp32.npz", **arrays)
+    if history_weights is not None:
+        np.savez(output/HISTORY_WEIGHTS, **history_weights)
+        history_velocity = dict(dimensions=velocity_dimensions, reference=velocity_reference,
+                                frames=5, reset="zero_pad", weights_sha256=sha256(output/HISTORY_WEIGHTS))
     dump(output/"runtime_config.json", cfg)
     dump(output/"obs_schema.json", schema)
     config_sha, weights_sha = sha256(output/"runtime_config.json"), sha256(output/"actor_fp32.npz")
-    metadata = dict(format=FORMAT, control_contract=CONTROL_CONTRACT,
+    control_contract = runtime_control_contract(cfg)
+    metadata = dict(format=FORMAT, control_contract=control_contract,
                     checkpoint=str(checkpoint), checkpoint_sha256=checkpoint_sha,
-                    iteration=int(saved["iter"]), actual_updates=int(saved["iter"])+1,
+                    iteration=actual_updates-1, actual_updates=actual_updates,
                     dimensions=dims, activation="elu", policy_sha256=weights_sha,
                     runtime_config_sha256=config_sha, schema_sha256=schema["sha256"],
-                    contract_sha256=contract_digest(weights_sha,config_sha,schema["sha256"]),
+                    contract_sha256=contract_digest(weights_sha,config_sha,schema["sha256"],
+                                                    control_contract, history_velocity),
                     env_sha256=sha256(paired/"env.yaml"), agent_sha256=sha256(paired/"agent.yaml"),
                     asset_sha256=sha256(asset), selected_controller_changes=changes,
                     policy_period_s=cfg["sim"]["dt"]*cfg["decimation"],
                     trained_physics_period_s=cfg["sim"]["dt"], host_control_default_hz=200,
-                    execution_topology="NX computes one PD plus gravity; STM32 executes final Nm requests",
+                    execution_topology=("NX computes one PD plus gravity; STM32 executes final Nm requests"
+                                        if cfg['leg_joint_gravity_feedforward'] else
+                                        "NX computes pure PD; STM32 executes final Nm requests"),
                     policy_precision_accepted=False, hardware_approved=False,
                     dynamics_gap="Implicit training PD versus explicit NX PD plus UART delay requires validation")
+    if history_velocity is not None:
+        metadata["history_velocity"] = history_velocity
     dump(output/"manifest.json", metadata)
     # Synthetic numerical parity is export validation, not closed-loop acceptance.
     generator = np.random.default_rng(20261027)
@@ -163,18 +212,23 @@ class NumpyPolicy:
     def __init__(self, folder):
         import numpy as np
         folder = Path(folder).expanduser().resolve()
+        self.folder = folder
         self.metadata = json.loads((folder/"manifest.json").read_text())
         self.cfg = json.loads((folder/"runtime_config.json").read_text())
         self.schema = json.loads((folder/"obs_schema.json").read_text())
         m = self.metadata
-        if m["format"] != FORMAT or m["activation"] != "elu" or m.get("control_contract") != CONTROL_CONTRACT:
+        if m["format"] != FORMAT or m["activation"] != "elu" or m.get("control_contract") != runtime_control_contract(self.cfg):
             raise ValueError("Unsupported NumPy policy format")
         if sha256(folder/"actor_fp32.npz") != m["policy_sha256"] or sha256(folder/"runtime_config.json") != m["runtime_config_sha256"]:
             raise ValueError("Policy/configuration hash mismatch")
         if make_schema(self.cfg) != self.schema or self.schema["sha256"] != m["schema_sha256"]:
             raise ValueError("Observation schema mismatch")
-        if contract_digest(m["policy_sha256"],m["runtime_config_sha256"],m["schema_sha256"]) != m["contract_sha256"]:
+        history_velocity = m.get("history_velocity")
+        if contract_digest(m["policy_sha256"],m["runtime_config_sha256"],m["schema_sha256"],
+                           m['control_contract'],history_velocity) != m["contract_sha256"]:
             raise ValueError("Contract digest mismatch")
+        if history_velocity is not None and sha256(folder/HISTORY_WEIGHTS) != history_velocity["weights_sha256"]:
+            raise ValueError("History velocity weights hash mismatch")
         dims = m["dimensions"]
         if dims[0] != 27 or dims[-1] != 6 or any(not isinstance(v,int) or not 0<v<=4096 for v in dims):
             raise ValueError("Invalid Actor dimensions")

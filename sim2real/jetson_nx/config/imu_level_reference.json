@@ -1,0 +1,21 @@
+{
+  "format": "imu_world_level_rp_offset_v1",
+  "scope": "physical_telemetry_alignment_only",
+  "offset_deg": {
+    "roll": 2.7236194610595703,
+    "pitch": 3.393507719039917,
+    "yaw": 0.0
+  },
+  "yaw_reference": "INS_reset_heading_unchanged",
+  "serial_by_id": "/dev/serial/by-id/usb-1a86_USB_Single_Serial_5C7B018519-if00",
+  "captured_at": "2026-11-15T14:53:12.325477+00:00",
+  "sample_count": 2499,
+  "method": "median of user-confirmed stationary world-level body pose",
+  "remote_capture_evidence": "/home/jetson/clt_rl/verification/imu_world_level_reference_1794754392325620799.json",
+  "source_values": "native INS_attitude.roll/pitch in degrees, after existing INS corrections",
+  "no_automatic_rezero": true,
+  "gyro_bias_unchanged": true,
+  "quaternion_raw_unchanged": true,
+  "body_axis_mapping_verified": false,
+  "motor_control_affected": false
+}

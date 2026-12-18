@@ -1,0 +1,11 @@
+[Unit]
+Description=CLT wheel-leg Actor UART8 inference and action return
+StartLimitIntervalSec=0
+
+[Service]
+ExecStart=/bin/bash %h/clt_rl/jetson_nx/tools/run_actor_on_boot.sh
+Restart=always
+RestartSec=3s
+
+[Install]
+WantedBy=default.target

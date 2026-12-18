@@ -61,7 +61,7 @@ def mcu_initializer(policy):
             result.append(text+"f")
         return "{"+", ".join(result)+"}"
     lines=["/* Generated from the selected bundle. Physical axes/zeros still require alignment. */",
-           "static const RLHost_Config rl_host_config = {",
+           "const RLHost_Config RLHostConfig = {",
            "    {"+", ".join("0x%02x"%b for b in bytes.fromhex(cfg["contract_sha256"]))+"},"]
     for key in ("torque_limit_nm","action_limit","command_min","command_max"):
         lines.append("    "+floats(cfg[key])+", /* "+key+" */")

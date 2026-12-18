@@ -65,7 +65,7 @@ static float clamp_command(float value, float low, float high)
 
 float WBR_InitialHeightCommand(void)
 {
-    return clamp_command(0.26f, clt_actor_config.height_min, clt_actor_config.height_max);
+    return clamp_command(0.23f, clt_actor_config.height_min, clt_actor_config.height_max);
 }
 
 float WBR_UpdateHeightCommand(float height_m, uint16_t previous_ch0,
@@ -77,7 +77,7 @@ float WBR_UpdateHeightCommand(float height_m, uint16_t previous_ch0,
 
     if (elapsed_ms <= HOST_LINK_FRESH_MS)
     {
-        float step_m = 0.00003f * elapsed_ms;
+        float step_m = 0.00018f * elapsed_ms;
         if (previous_ch0 >= 1500u)
             height_m += step_m;
         else if (previous_ch0 <= 600u)
@@ -86,16 +86,30 @@ float WBR_UpdateHeightCommand(float height_m, uint16_t previous_ch0,
     return clamp_command(height_m, clt_actor_config.height_min, clt_actor_config.height_max);
 }
 
-static int forward_stick_offset(uint16_t ch3)
+/* ET08 SBUS counts. Both edges are neutral; rejoin the original
+ * command curve at +/-660 counts without boosting higher inputs. */
+enum { STICK_CENTER = 1024, STICK_DEADBAND = 150, STICK_FULL_SCALE = 660 };
+
+static float drive_stick_offset(uint16_t channel)
 {
-    if (ch3 >= 974u && ch3 <= 1174u)
-        return 0;
-    return (int)ch3 - 1024;
+    int offset = (int)channel - STICK_CENTER;
+    int magnitude = offset < 0 ? -offset : offset;
+    float scaled;
+
+    if (magnitude <= STICK_DEADBAND)
+        return 0.f;
+    if (magnitude >= STICK_FULL_SCALE)
+        return (float)offset;
+
+    scaled = (magnitude - STICK_DEADBAND) *
+             ((float)STICK_FULL_SCALE / (STICK_FULL_SCALE - STICK_DEADBAND));
+    return offset < 0 ? -scaled : scaled;
 }
 
 float WBR_ForwardSpeedCommand(uint16_t ch3, float last_speed_mps, uint32_t elapsed_ms)
 {
-    float target_mps = 0.002f * forward_stick_offset(ch3);
+    float fraction = drive_stick_offset(ch3) / (float)STICK_FULL_SCALE;
+    float target_mps = fraction * (fraction < 0.f ? -clt_actor_config.vx_min : clt_actor_config.vx_max);
     float max_step_mps;
 
     target_mps = clamp_command(target_mps, clt_actor_config.vx_min, clt_actor_config.vx_max);
@@ -106,16 +120,9 @@ float WBR_ForwardSpeedCommand(uint16_t ch3, float last_speed_mps, uint32_t elaps
     return last_speed_mps + clamp_command(target_mps - last_speed_mps, -max_step_mps, max_step_mps);
 }
 
-static int turn_stick_offset(uint16_t ch2)
-{
-    if (ch2 >= 924u && ch2 <= 1124u)
-        return 0;
-    return (int)ch2 - 1024;
-}
-
 float WBR_YawRateCommand(uint16_t ch2)
 {
-    float yaw_rate_rad_s = -0.005f * turn_stick_offset(ch2);
+    float yaw_rate_rad_s = -0.005f * drive_stick_offset(ch2);
     return clamp_command(yaw_rate_rad_s, clt_actor_config.yaw_min, clt_actor_config.yaw_max);
 }
 

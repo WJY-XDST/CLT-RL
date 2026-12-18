@@ -1,61 +1,19 @@
 #include "WBR.h"
 #include "vmc.h"
 #include "et08.h"
-#include "ins.h"
 #include "online_check_task.h"
 #include "rl_pd_config.h"
 #include "host_link.h"
 #include <math.h>
 
 int8_t RL_flag;
-int RL_ready_flag;
 int RL_reset_flag;
 int leg_left_ready;
 int leg_right_ready;
-int pitch_ready;
-static int pitch_ready_cnt;
 
-static void judge_rl_readiness(void)
+static int leg_in_entry_range(float theta0)
 {
-    if (!rc_Ctrl.isOnline)
-        rc_Ctrl.rc.s1_last = 3;
-    else
-    {
-        if (rc_Ctrl.rc.s1 == 2)
-        {
-            RL_flag = 0;
-            RL_reset_flag = 0;
-        }
-        else if (rc_Ctrl.rc.s1 == 3 && rc_Ctrl.rc.s1_last == 2)
-            RL_reset_flag = 1;
-
-        rc_Ctrl.rc.s1_last = rc_Ctrl.rc.s1;
-    }
-
-    leg_left_ready  = VMC_joint_left.theta0 > -1.3 && VMC_joint_left.theta0 < 1;
-    leg_right_ready = VMC_joint_right.theta0 > -1.3 && VMC_joint_right.theta0 < 1;
-    if (fabs(INS_attitude->pitch) < 20)
-    {
-        if (pitch_ready_cnt < 50)
-            ++pitch_ready_cnt;
-        else
-            pitch_ready = 1;
-    }
-    else
-    {
-        if (pitch_ready_cnt > -50)
-            --pitch_ready_cnt;
-        else
-            pitch_ready = 0;
-    }
-
-    if (RL_reset_flag && leg_left_ready && leg_right_ready && pitch_ready)
-    {
-        RL_reset_flag = 0;
-        RL_flag = 1;
-    }
-    if (RL_flag && VMC_joint_left.theta0 < 1.05 && VMC_joint_right.theta0 < 1.05)
-        RL_ready_flag = 1;
+    return theta0 >= -1.22f && theta0 <= 1.0f;
 }
 
 static float clamp_command(float value, float low, float high)
@@ -128,11 +86,27 @@ float WBR_YawRateCommand(uint16_t ch2)
 
 void state_control(void)
 {
-    judge_rl_readiness();
-    if (!rc_Ctrl.isOnline || leg_reset_flag || (!RL_reset_flag && !RL_flag))
+    const int online = rc_Ctrl.isOnline;
+    const int sb = rc_Ctrl.rc.s1;
+    const int previous_sb = rc_Ctrl.rc.s1_last;
+    rc_Ctrl.rc.s1_last = online ? sb : 3;
+
+    /* The same per-leg result stops positioning and permits RL entry. */
+    leg_left_ready = leg_in_entry_range(VMC_joint_left.theta0);
+    leg_right_ready = leg_in_entry_range(VMC_joint_right.theta0);
+
+    if (!online || leg_reset_flag || sb == 2)
     {
         RL_flag = 0;
         RL_reset_flag = 0;
-        RL_ready_flag = 0;
+        return;
+    }
+    if (previous_sb == 2 && sb == 3)
+        RL_reset_flag = 1;
+
+    if (RL_reset_flag && leg_left_ready && leg_right_ready)
+    {
+        RL_reset_flag = 0;
+        RL_flag = 1;
     }
 }

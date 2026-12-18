@@ -19,7 +19,7 @@ static int wheel_current(float torque)
 
 void torque_motor3508(wheel *wheels, float left, float right)
 {
-    int enabled = rc_Ctrl.isOnline && RL_flag && RL_ready_flag && leg_flag &&
+    int enabled = rc_Ctrl.isOnline && RL_flag && leg_flag &&
                   !leg_reset_flag && wheel_left_online && wheel_right_online;
     MotorFillData(&wheels->Motors3508.motor[0], enabled ? wheel_current(-left) : 0);
     MotorFillData(&wheels->Motors3508.motor[1], enabled ? wheel_current(right) : 0);
@@ -56,16 +56,16 @@ void torque_LK(VMC_joint *left, VMC_joint *right, const float rl_efforts[6])
     float speed;
 
     leg_flag = rc_Ctrl.isOnline && !leg_reset_flag && (RL_flag || RL_reset_flag);
-    if (leg_flag && RL_ready_flag &&
+    /* Running tilt protection is separate from the entry window. */
+    if (leg_flag && RL_flag &&
         !(fabs(INS_attitude->pitch) < 30 &&
           leg_within_rl_tilt(left->theta0) && leg_within_rl_tilt(right->theta0)))
     {
         leg_flag = 0;
         RL_flag = 0;
         RL_reset_flag = 0;
-        RL_ready_flag = 0;
     }
-    walking = leg_flag && RL_flag && RL_ready_flag;
+    walking = leg_flag && RL_flag;
     positioning = leg_flag && RL_reset_flag && !RL_flag;
 
     /* Same 1 ms schedule: alternate the right and left motor pairs. */

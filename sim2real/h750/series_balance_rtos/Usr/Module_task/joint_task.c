@@ -51,7 +51,7 @@ void joint_task(void *param)
         else
         {
             float rl_efforts[6];
-            HostLink_RLEfforts(rc_Ctrl.isOnline && RL_flag && RL_ready_flag && !leg_reset_flag,
+            HostLink_RLEfforts(rc_Ctrl.isOnline && RL_flag && !leg_reset_flag,
                                HAL_GetTick(), rl_efforts);
             torque_LK(&VMC_joint_left, &VMC_joint_right, rl_efforts);
             torque_motor3508(&Wheel, rl_efforts[2], rl_efforts[5]);

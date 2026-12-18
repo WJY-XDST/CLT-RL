@@ -106,9 +106,14 @@ void RL_PDBuildObservation(const RL_ActorConfig *actor, const float feedback[18]
 static int feedback_valid(const RL_PD *pd, const float q[6], const float dq[6])
 {
     uint8_t i;
-    for (i = 0u; i < 6u; ++i)
-        if (!finite_float(q[i]) || !finite_float(dq[i]) ||
-            q[i] < pd->config.lower[i] || q[i] > pd->config.upper[i]) return 0;
+    for (i = 0u; i < 6u; ++i) {
+        if (!finite_float(q[i]) || !finite_float(dq[i])) return 0;
+#ifdef CLT_FUDAN_VXYZ
+        /* Leg bounds constrain individual efforts below, not RL entry. */
+        if (i != 2u && i != 5u) continue;
+#endif
+        if (q[i] < pd->config.lower[i] || q[i] > pd->config.upper[i]) return 0;
+    }
     return 1;
 }
 
@@ -121,6 +126,13 @@ static int calculate_effort(RL_PD *pd, const RL_PDTarget targets[6],
         float limit = pd->config.effort_limit[i];
         float value = t->kp * (t->position-q[i]) + t->kd * (t->velocity-dq[i]) + t->effort;
         if (!finite_float(value)) return 0;
+#ifdef CLT_FUDAN_VXYZ
+        /* CAD coordinates: allow recovery, never push farther out of range. */
+        if (i != 2u && i != 5u &&
+            ((q[i] <= pd->config.lower[i] && value < 0.f) ||
+             (q[i] >= pd->config.upper[i] && value > 0.f)))
+            value = 0.f;
+#endif
         pd->effort[i] = fmaxf(-limit, fminf(limit, value));
     }
     return 1;

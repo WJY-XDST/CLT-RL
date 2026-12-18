@@ -9,8 +9,8 @@
 static const RL_PDConfig clt_pd_config = {
 #ifdef CLT_FUDAN_VXYZ
 CLT_FUDAN_MODEL_DIGEST,
-/* CAD joint feedback bounds in radians for the Fudan policy. */
-{-1.66f,-1.66f,0.f,-1.66f,-1.66f,0.f},
+/* CAD leg bounds (rad): suppress outward effort on that joint only. */
+{-1.66f,-1.66f,0.f,-1.66f,-1.68f,0.f}, /* LB, LL, LW, RB, RL, RW */
 {1.66f,1.66f,0.f,1.66f,1.66f,0.f},
 #else
 {129,212,168,78,247,67,40,84,8,138,131,230,211,85,239,64,174,56,41,228,16,228,219,174,184,195,215,197,67,214,208,169},

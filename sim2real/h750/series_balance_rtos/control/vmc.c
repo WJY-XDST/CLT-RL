@@ -93,5 +93,5 @@ void VMC_Count(VMC_joint* vmc1,VMC_joint* vmc2)//VMC
 
 void VMC_UpdateResetSpeed(VMC_joint *leg, int ready)
 {
-    leg->reset_speed = (RL_reset_flag && !RL_flag && !ready) ? 250.0f : 0.0f;
+    leg->reset_speed = (RL_reset_flag && !RL_flag && !ready) ? 400.0f : 0.0f;
 }

@@ -1,6 +1,7 @@
 #include "WBR.h"
 #include "vmc.h"
 #include "et08.h"
+#include "ins.h"
 #include "online_check_task.h"
 #include "rl_pd_config.h"
 #include "host_link.h"
@@ -13,7 +14,7 @@ int leg_right_ready;
 
 static int leg_in_entry_range(float theta0)
 {
-    return theta0 >= -1.22f && theta0 <= 1.0f;
+    return theta0 >= -1.22f && theta0 <= 1.22f;
 }
 
 static float clamp_command(float value, float low, float high)
@@ -89,13 +90,16 @@ void state_control(void)
     const int online = rc_Ctrl.isOnline;
     const int sb = rc_Ctrl.rc.s1;
     const int previous_sb = rc_Ctrl.rc.s1_last;
+    const float pitch_deg = INS_attitude->pitch;
+    const int pitch_ready = fabsf(pitch_deg) < 20.0f;
     rc_Ctrl.rc.s1_last = online ? sb : 3;
 
-    /* The same per-leg result stops positioning and permits RL entry. */
-    leg_left_ready = leg_in_entry_range(VMC_joint_left.theta0);
-    leg_right_ready = leg_in_entry_range(VMC_joint_right.theta0);
+    /* A leg may cross the angle window while the chassis is upside down.
+     * Use the same readiness for ending speed control and entering RL. */
+    leg_left_ready = pitch_ready && leg_in_entry_range(VMC_joint_left.theta0);
+    leg_right_ready = pitch_ready && leg_in_entry_range(VMC_joint_right.theta0);
 
-    if (!online || leg_reset_flag || sb == 2)
+    if (!online || leg_reset_flag || sb == 2 || !isfinite(pitch_deg))
     {
         RL_flag = 0;
         RL_reset_flag = 0;
